@@ -7,50 +7,33 @@
 import React, { useState } from "react";
 import { ESTADOS } from "../../lib/datos";
 import { MarcaRecci, recciPose, npc } from "../Reci/ReciMascota";
+import {
+  Activity, Apple, ArrowRight, FileText, Footprints, Gauge, Hand, MessageCircle, Smile, Waves, Bell, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, Contrast, Cylinder,
+  Eye, House, Leaf, LocateFixed, LogOut, Map as MapIcon, MapPin, Mic, Milk, Minus, Newspaper, Package, Pencil, Phone, Plus,
+  Power, Recycle, Search, Settings, ShieldCheck, Smartphone, Sparkles, Star, TriangleAlert, Trophy, Truck, Type, Upload, User,
+  Volume2, Wallet, Weight, Wine, X,
+} from "lucide-react";
 
-/* ---------- Sistema de iconos (stroke) ---------- */
-export const ICONS = {
-  user: "M12 11.5a3.6 3.6 0 100-7.2 3.6 3.6 0 000 7.2zM4.5 20c0-3.6 3.3-5.6 7.5-5.6s7.5 2 7.5 5.6",
-  truck: "M2 7h11v8H2zM13 10h4l3 3v2h-7M6.5 17.5a1.6 1.6 0 100 .1M16.5 17.5a1.6 1.6 0 100 .1",
-  clipboard: "M9 4V3h6v1M5 4h14v17H5zM9 4a1 1 0 001 1h4a1 1 0 001-1M9 11h6M9 15h4",
-  pin: "M12 21s-7-5.7-7-11a7 7 0 0114 0c0 5.3-7 11-7 11zM12 10a2.4 2.4 0 100 .1",
-  leaf: "M11 20A7 7 0 0118 6c0 6-4 9-7 9M11 20c0-4 1-7 4-9",
-  recycle: "M7 19h10l-3-5M12 4l5 9M17 13l-1-3M7 5l-4 7 3 2M3 12l3-1",
-  camera: "M3 8h3l2-2h8l2 2h3v12H3zM12 17a4 4 0 100-8 4 4 0 000 8z",
-  upload: "M12 16V4M7 9l5-5 5 5M5 20h14",
-  clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
-  check: "M5 13l4 4L19 7",
-  x: "M6 6l12 12M18 6L6 18",
-  arrowRight: "M5 12h14M13 6l6 6-6 6",
-  chevronLeft: "M15 6l-6 6 6 6",
-  chevronRight: "M9 6l6 6-6 6",
-  calendar: "M7 3v3M17 3v3M4 8h16M5 6h14v15H5zM9 13h2M13 13h2M9 17h2",
-  edit: "M14 4l6 6M4 20l1-4L16 5l3 3L8 19l-4 1z",
-  logout: "M14 8V5l-9 2v10l9 2v-3M14 12h7M18 9l3 3-3 3",
-  bell: "M12 4a5 5 0 015 5c0 6 2 7 2 7H5s2-1 2-7a5 5 0 015-5zM10 21a2 2 0 004 0",
-  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
-  alert: "M12 9v4M12 17h.01M10.3 4l-8 14h19.4l-8-14a2 2 0 00-3.4 0z",
-  map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
-  weight: "M7 8h10l2 12H5zM9 8a3 3 0 116 0",
-  phone: "M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z",
-  gps: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3",
-  plus: "M12 5v14M5 12h14",
-  minus: "M5 12h14",
-  power: "M12 4v8M7 6a7 7 0 1010 0",
-  settings: "M12 9a3 3 0 100 6 3 3 0 000-6zM4 12l-1.2-.8.9-2.2 1.5.2M19.3 9l1.5-.2.9 2.2L20.4 12M4 12l-1.2.8.9 2.2 1.5-.2M19.3 15l1.5.2.9-2.2L20.4 12M12 4l.8-1.2 2.2.9-.2 1.5M9 19.3l-.2 1.5 2.2.9.8-1.2",
-  trophy: "M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3",
-  search: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5",
-  home: "M4 11l8-7 8 7M6 10v10h12V10",
+/* ---------- Sistema de iconos ----------
+   Íconos de Lucide (lucide.dev, licencia ISC): trazo fino y uniforme.
+   Se mantiene la API <Icon name size stroke sw /> para no tocar cada pantalla. */
+const ICONOS = {
+  user: User, truck: Truck, clipboard: ClipboardList, pin: MapPin, leaf: Leaf, recycle: Recycle, camera: Camera,
+  upload: Upload, clock: Clock, check: Check, x: X, arrowRight: ArrowRight, chevronLeft: ChevronLeft,
+  chevronRight: ChevronRight, calendar: CalendarDays, edit: Pencil, logout: LogOut, bell: Bell, star: Star,
+  alert: TriangleAlert, map: MapIcon, shield: ShieldCheck, weight: Weight, phone: Phone, gps: LocateFixed,
+  plus: Plus, minus: Minus, power: Power, settings: Settings, trophy: Trophy, search: Search, home: House,
+  mic: Mic, volume: Volume2, eye: Eye, type: Type, contrast: Contrast, sparkles: Sparkles, wallet: Wallet,
+  gauge: Gauge, chat: MessageCircle, smile: Smile, hand: Hand, activity: Activity, footprints: Footprints, file: FileText, motion: Waves,
+  // materiales
+  plastico: Milk, papel: Newspaper, carton: Package, vidrio: Wine, metal: Cylinder, organico: Apple, electronicos: Smartphone,
 };
+export const ICONS = ICONOS;
 
 export function Icon({ name, size = 20, stroke = "currentColor", sw = 2, style }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke}
-      strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={style} aria-hidden="true">
-      {(ICONS[name] || "").split("M").filter(Boolean).map((seg, i) => <path key={i} d={"M" + seg} />)}
-    </svg>
-  );
+  const Comp = ICONOS[name];
+  if (!Comp) return <svg width={size} height={size} aria-hidden="true" style={style} />;
+  return <Comp size={size} color={stroke} strokeWidth={Math.min(sw, 2.4) * 0.85} absoluteStrokeWidth={false} style={style} aria-hidden="true" />;
 }
 
 /* ---------- Estrella de muchas puntas ---------- */
@@ -179,15 +162,15 @@ export function MaterialCard({ mat, selected, onClick, compact }) {
       style={{
         display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%",
         background: active ? "color-mix(in oklch, " + mat.color + " 14%, var(--cream-card))" : "var(--cream-card)",
-        border: "2px solid " + (active ? mat.color : hover ? mat.color : "var(--line)"),
+        border: "1.5px solid " + (active ? mat.color : hover ? "color-mix(in oklch, " + mat.color + " 45%, var(--line))" : "var(--line)"),
         borderRadius: 18, padding: compact ? "14px 10px 12px" : "18px 12px 16px", cursor: "pointer", minWidth: 0, position: "relative",
         boxShadow: hover || active ? "0 10px 22px -14px oklch(0.3 0.04 130 / 0.5)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
         transform: hover && !active ? "translateY(-3px)" : "none", transition: "transform .15s, box-shadow .15s, border-color .15s, background .15s",
       }}>
       {active && <span style={{ position: "absolute", top: 8, right: 8, width: 20, height: 20, borderRadius: "50%", background: mat.color, display: "grid", placeItems: "center" }}><Icon name="check" size={13} stroke="#fff" sw={3} /></span>}
-      <span style={{ position: "relative", width: 52, height: 52, borderRadius: 15, display: "grid", placeItems: "center", background: mat.color, flexShrink: 0 }}>
-        <span style={{ position: "absolute", inset: 0, borderRadius: 15, background: "oklch(1 0 0 / 0.18)", clipPath: "polygon(0 0, 100% 0, 100% 42%, 0 62%)" }} />
-        <span style={{ position: "relative", color: "#fff" }}><Icon name={mat.icon} size={24} stroke="#fff" /></span>
+      <span style={{ width: 52, height: 52, borderRadius: 16, display: "grid", placeItems: "center", flexShrink: 0,
+        background: active ? mat.color : "color-mix(in oklch, " + mat.color + " 13%, #fff)", transition: "background .15s" }}>
+        <Icon name={mat.icon} size={26} stroke={active ? "#fff" : "color-mix(in oklch, " + mat.color + " 72%, #1d2a1a)"} />
       </span>
       <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "var(--ink)" }}>{mat.label}</span>
     </button>

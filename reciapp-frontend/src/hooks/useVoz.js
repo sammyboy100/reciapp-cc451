@@ -19,6 +19,21 @@ function elegirVoz() {
   );
 }
 
+/** Explicación clara de por qué no se pudo dictar, y qué hacer. */
+export function mensajeErrorVoz(error) {
+  return {
+    "not-allowed": "No tengo permiso para usar el micrófono. Toca el candado junto a la dirección de la página, activa «Micrófono» y vuelve a intentarlo.",
+    "service-not-allowed": "Tu navegador bloqueó el dictado. Prueba en Chrome o Edge, o escríbeme.",
+    "audio-capture": "No encontré un micrófono. Revisa que esté conectado y elegido en tu computadora.",
+    ocupado: "Otra aplicación está usando el micrófono. Ciérrala y vuelve a intentarlo.",
+    network: "El dictado de tu navegador necesita internet y funciona en Chrome o Edge (en Brave o Firefox no). Mientras tanto, escríbeme.",
+    "no-speech": "No te escuché. Toca el micrófono y habla cerca, apenas se ponga rojo.",
+    no_soportado: "Tu navegador no permite dictar. Usa Chrome o Edge, o escríbeme.",
+    inseguro: "El dictado solo funciona si abres la app con https o desde localhost. Si entraste con la IP de la computadora (http://192.168…), usa el link https del túnel.",
+    "language-not-supported": "Tu navegador no tiene dictado en español. Prueba en Chrome o Edge.",
+  }[error] || (error ? "No pude escucharte. Vuelve a intentarlo o escríbeme." : "");
+}
+
 export function useVoz({ idioma = "es-PE", velocidad = 1 } = {}) {
   const [escuchando, setEscuchando] = useState(false);
   const [hablando, setHablando] = useState(false);
@@ -44,9 +59,8 @@ export function useVoz({ idioma = "es-PE", velocidad = 1 } = {}) {
   };
 
   // Medidor de volumen: retroalimentación visual mientras el usuario habla
-  const iniciarMedidor = async () => {
+  const iniciarMedidor = (stream) => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const an = ctx.createAnalyser();
       an.fftSize = 256;
@@ -61,40 +75,65 @@ export function useVoz({ idioma = "es-PE", velocidad = 1 } = {}) {
       };
       loop();
       audioRef.current = a;
-    } catch { /* sin permiso de micrófono: la onda queda quieta */ }
+    } catch { stream?.getTracks().forEach((t) => t.stop()); }
   };
 
   const escuchar = useCallback(() => new Promise((resolve) => {
     if (!SR) { setError("no_soportado"); resolve(""); return; }
+    // El dictado del navegador solo funciona en https o en localhost
+    if (typeof window !== "undefined" && window.isSecureContext === false) { setError("inseguro"); resolve(""); return; }
     window.speechSynthesis?.cancel();
-    const rec = new SR();
-    rec.lang = idioma;
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
-    let final = "";
-    rec.onresult = (e) => {
-      let txt = "";
-      for (let i = 0; i < e.results.length; i++) {
-        txt += e.results[i][0].transcript;
-        if (e.results[i].isFinal) final = txt;
-      }
-      setParcial(txt);
-    };
-    rec.onerror = (e) => setError(e.error);
-    rec.onend = () => {
-      setEscuchando(false);
-      detenerMedidor();
-      resolve((final || "").trim());
-      setTimeout(() => setParcial(""), 400);
-    };
-    recRef.current = rec;
     setError(null);
     setParcial("");
     setEscuchando(true);
     if (navigator.vibrate) navigator.vibrate(30);
-    iniciarMedidor();
-    try { rec.start(); } catch { setEscuchando(false); resolve(""); }
+
+    let final = "";
+    let reintento = false;
+    const arrancar = () => {
+      const rec = new SR();
+      rec.lang = idioma;
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        let txt = "";
+        for (let i = 0; i < e.results.length; i++) {
+          txt += e.results[i][0].transcript;
+          if (e.results[i].isFinal) final = txt;
+        }
+        setParcial(txt);
+        if (!final) final = ""; // se usa el parcial si el navegador corta sin marcar «final»
+        rec._ultimo = txt;
+      };
+      rec.onerror = (e) => {
+        // Algunos equipos no dejan abrir el micrófono dos veces (medidor + dictado): se reintenta sin medidor
+        if (e.error === "audio-capture" && !reintento && audioRef.current) { reintento = true; detenerMedidor(); rec._reintentar = true; return; }
+        if (e.error !== "aborted") setError(e.error);
+      };
+      rec.onend = () => {
+        if (rec._reintentar) { rec._reintentar = false; arrancar(); return; }
+        setEscuchando(false);
+        detenerMedidor();
+        resolve((final || rec._ultimo || "").trim());
+        setTimeout(() => setParcial(""), 400);
+      };
+      recRef.current = rec;
+      try { rec.start(); } catch { setEscuchando(false); detenerMedidor(); setError("ocupado"); resolve(""); }
+    };
+
+    // 1) Pedir permiso del micrófono ANTES de dictar: así el navegador muestra su aviso
+    //    y el dictado no arranca sin permiso (causa común de «no funciona»).
+    const md = navigator.mediaDevices;
+    if (!md?.getUserMedia) { arrancar(); return; }
+    md.getUserMedia({ audio: true })
+      .then((stream) => { iniciarMedidor(stream); arrancar(); })
+      .catch((err) => {
+        setEscuchando(false);
+        setError(err?.name === "NotFoundError" || err?.name === "OverconstrainedError" ? "audio-capture"
+          : err?.name === "NotReadableError" ? "ocupado" : "not-allowed");
+        resolve("");
+      });
   }), [idioma]);
 
   const detener = useCallback(() => { recRef.current?.stop(); }, []);

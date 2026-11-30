@@ -33,7 +33,7 @@ function RecicladorPendiente({ r, onResolve }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
               <span style={{ fontFamily: "var(--serif)", fontSize: 20, color: "var(--ink)" }}>{nombre}</span>
-              <span style={{ fontFamily: "var(--sans)", fontSize: 12, fontWeight: 700, color: "var(--ink-soft)", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 999, padding: "2px 9px" }}>#{r.id}</span>
+
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "5px 16px", marginTop: 8, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)" }}>
               {r.correo && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Icon name="shield" size={14} stroke="var(--ink-soft)" />{r.correo}</span>}

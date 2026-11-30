@@ -31,7 +31,7 @@ function SolicitudCard({ s, onConfirm, onTrack }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
               <span style={{ fontFamily: "var(--serif)", fontSize: 19, color: "var(--ink)" }}>{s.tipos.map((t) => MAT[t]?.label).join(", ")}</span>
-              <span style={{ fontFamily: "var(--sans)", fontSize: 12.5, fontWeight: 700, color: "var(--ink-soft)", background: "var(--cream)", border: "1px solid var(--line)", borderRadius: 999, padding: "2px 9px" }}>{s.id}</span>
+
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 7, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Icon name="weight" size={15} stroke="var(--ink-soft)" />{s.kg} kg</span>

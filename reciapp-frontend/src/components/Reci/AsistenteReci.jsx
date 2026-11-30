@@ -13,7 +13,7 @@ import NuevaSolicitudModal from "../NuevaSolicitud/NuevaSolicitudModal";
 import { useAuth } from "../../context/AuthContext";
 import { usePerfil } from "../../context/PerfilContext";
 import { useFeedback } from "../../context/FeedbackContext";
-import { useVoz } from "../../hooks/useVoz";
+import { useVoz, mensajeErrorVoz } from "../../hooks/useVoz";
 import { useConfetti } from "../ui/useConfetti";
 import { chatAsistente } from "../../api/asistente";
 import { enviarOEncolar } from "../../lib/colaOffline";
@@ -72,11 +72,13 @@ function ListaPedidos({ items, rol, onOrden, deshabilitado, conBotones = true })
     <div className="pop" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
       {items.map((s, k) => {
         // Solo la lista más reciente tiene botones: las anteriores pueden estar desactualizadas
+        // [etiqueta, intención, principal]; el id viaja oculto en la memoria, nunca se muestra
         const botones = !conBotones ? [] : rol === "reciclador"
-          ? (s.estado === "pendiente" ? [["Tomar", `toma el pedido #${s.id}`, true]]
-            : s.estado === "asignada" ? [["Aceptar", `acepta el pedido #${s.id}`, true], ["Rechazar", `rechaza el pedido #${s.id}`, false]] : [])
-          : (s.estado === "pendiente_confirmacion" ? [["Ya me recogieron", `ya me recogieron el pedido #${s.id}`, true]]
-            : ["pendiente", "asignada"].includes(s.estado) ? [["Cancelar", `cancela el pedido #${s.id}`, false]] : []);
+          ? (s.estado === "pendiente" ? [["Tomar", "aceptar_pedido", true]]
+            : s.estado === "asignada" ? [["Aceptar", "aceptar_pedido", true], ["Rechazar", "rechazar_pedido", false]] : [])
+          : (s.estado === "pendiente_confirmacion" ? [["Ya me recogieron", "confirmar_entrega", true]]
+            : ["pendiente", "asignada"].includes(s.estado) ? [["Cancelar", "cancelar_solicitud", false]] : []);
+        const desc = `${s.cantidad_kg} kg de ${(MAT[s.tipo_residuo]?.label || s.tipo_residuo).toLowerCase()}`;
         return (
           <div key={s.id} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 16, padding: "11px 12px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
@@ -85,7 +87,7 @@ function ListaPedidos({ items, rol, onOrden, deshabilitado, conBotones = true })
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "var(--ink)" }}>
-                  <span style={{ color: "var(--ink-soft)", fontWeight: 600 }}>{k + 1}. #{s.id} · </span>{s.cantidad_kg} kg de {(MAT[s.tipo_residuo]?.label || s.tipo_residuo).toLowerCase()}
+                  <span style={{ color: "var(--ink-soft)", fontWeight: 600 }}>{k + 1}. </span>{desc}
                 </div>
                 <div style={{ fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.cuando} · {s.direccion}</div>
               </div>
@@ -93,8 +95,8 @@ function ListaPedidos({ items, rol, onOrden, deshabilitado, conBotones = true })
             </div>
             {botones.length > 0 && (
               <div style={{ display: "flex", gap: 7, marginTop: 9 }}>
-                {botones.map(([label, orden, principal]) => (
-                  <button key={label} type="button" disabled={deshabilitado} onClick={() => onOrden(orden)} style={{
+                {botones.map(([label, intencion, principal]) => (
+                  <button key={label} type="button" disabled={deshabilitado} onClick={() => onOrden(`${label}: ${desc}`, { intencion, id: s.id })} style={{
                     flex: 1, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13.5, borderRadius: 11, padding: "8px 10px", cursor: deshabilitado ? "default" : "pointer",
                     border: principal ? "none" : "1px solid var(--line)", background: principal ? "var(--green)" : "#fff", color: principal ? "#fff" : "var(--ink)",
                   }}>{label}</button>
@@ -232,7 +234,8 @@ export default function AsistenteReci() {
     }
   }, [avisar, burst, crearDesdeBorrador, login, navigate, refrescar]);
 
-  const enviar = useCallback(async (mensaje, canal = "texto") => {
+  // forzar: { intencion, id } cuando la orden viene de un botón de una tarjeta (sin mostrar el id)
+  const enviar = useCallback(async (mensaje, canal = "texto", forzar = null) => {
     const limpio = (mensaje || "").trim();
     if (!limpio) return;
     const historial = msgs.slice(-6).map((m) => ({ rol: m.rol, texto: m.texto }));
@@ -240,7 +243,7 @@ export default function AsistenteReci() {
     setTexto("");
     setPensando(true);
     try {
-      const r = await chatAsistente({ mensaje: limpio, canal, historial, borrador, contexto: memoria });
+      const r = await chatAsistente({ mensaje: limpio, canal, historial, borrador, contexto: forzar ? { ...memoria, forzar } : memoria });
       setMemoria(r.contexto || {});
       setTono(r.tono);
       setProveedor(r.proveedor + (r.uso_respaldo ? " (respaldo)" : ""));
@@ -262,8 +265,12 @@ export default function AsistenteReci() {
     if (voz.escuchando) { voz.detener(); return; }
     const dicho = await voz.escuchar();
     if (dicho) enviar(dicho, "voz");
-    else if (voz.error && voz.error !== "no-speech") avisar("No pude acceder al micrófono", "error");
   };
+  // Si el dictado falla, Reci explica por qué y qué hacer (en vez de quedarse callado)
+  useEffect(() => {
+    if (!voz.error || !abierto) return;
+    setMsgs((m) => [...m, { rol: "assistant", texto: mensajeErrorVoz(voz.error) }]);
+  }, [voz.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Atajo del ícono instalado (manifest → /ciudadano?reci=1)
   useEffect(() => {
@@ -332,7 +339,7 @@ export default function AsistenteReci() {
                   )}
                   {m.accion?.tipo === "mostrar_impacto" && <TarjetaImpacto imp={m.accion.impacto} />}
                   {m.accion?.tipo === "lista_solicitudes" && m.accion.items?.length > 0 && (
-                    <ListaPedidos items={m.accion.items} rol={m.accion.rol} deshabilitado={pensando} conBotones={i === msgs.length - 1} onOrden={(o) => enviar(o, "texto")} />
+                    <ListaPedidos items={m.accion.items} rol={m.accion.rol} deshabilitado={pensando} conBotones={i === msgs.length - 1} onOrden={(o, forzar) => enviar(o, "texto", forzar)} />
                   )}
                   {m.accion?.tipo === "canje_hecho" && <TarjetaCodigo canje={m.accion.canje} />}
                   {m.accion?.tipo === "pedir_confirmacion" && i === msgs.length - 1 && !pensando && (

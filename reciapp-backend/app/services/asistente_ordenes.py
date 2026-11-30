@@ -61,12 +61,14 @@ def item(s: Solicitud, rol: str = "reciclador") -> dict:
 
 
 def corto(s: Solicitud) -> str:
+    """Cómo se nombra un pedido al usuario: por lo que es, nunca por su id interno."""
     mat = nlu.ETIQUETA_MATERIAL.get(s.tipo_residuo, s.tipo_residuo)
-    return f"el #{s.id}: {s.cantidad_kg:g} kg de {mat} {_cuando(s)}".strip()
+    return f"{s.cantidad_kg:g} kg de {mat} {_cuando(s)}".strip()
 
 
 def _lista_texto(sols: list[Solicitud], maximo: int = 3) -> str:
-    partes = [corto(s) for s in sols[:maximo]]
+    ord_ = ["el primero", "el segundo", "el tercero"]
+    partes = [f"{ord_[k]}, {corto(s)}" if len(sols) > 1 else corto(s) for k, s in enumerate(sols[:maximo])]
     txt = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
     return txt + (f", y {len(sols) - maximo} más" if len(sols) > maximo else "")
 
@@ -77,6 +79,9 @@ def resolver(texto_norm: str, candidatos: list[Solicitud], contexto: dict) -> tu
         return None, "ninguno"
     ref = nlu.extraer_referencia(texto_norm)
     por_id = {s.id: s for s in candidatos}
+    forzar = contexto.get("forzar") if isinstance(contexto.get("forzar"), dict) else None
+    if forzar and forzar.get("id") is not None:   # viene de un botón: sin adivinar nada
+        return por_id.get(forzar["id"]), (None if forzar["id"] in por_id else "no_esta")
     if ref["id"] is not None:
         return por_id.get(ref["id"]), (None if ref["id"] in por_id else "no_esta")
     # Orden de la última lista que vio el usuario (si sigue vigente)
@@ -128,7 +133,7 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
             if not libres:
                 return _resp("No tienes pedidos asignados y por ahora no hay pedidos disponibles. Te aviso apenas llegue uno.")
             return _resp(f"No tienes pedidos asignados, pero hay {len(libres)} disponible{'s' if len(libres) != 1 else ''}: "
-                         f"{_lista_texto(libres)}. Dime «acepta el primero» o el número.",
+                         f"{_lista_texto(libres)}. Dime «acepta el primero» o el material.",
                          _mostrar(libres, "reciclador"), {"lista": [s.id for s in libres[:6]]})
         por_aceptar = [s for s in mios if s.estado == "asignada"]
         txt = f"Tienes {len(mios)} pedido{'s' if len(mios) != 1 else ''}: {_lista_texto(mios)}."
@@ -144,7 +149,7 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
         if not libres:
             return _resp("Ahora no hay pedidos disponibles. Te aviso apenas un vecino pida un recojo.")
         return _resp(f"Hay {len(libres)} pedido{'s' if len(libres) != 1 else ''} disponible{'s' if len(libres) != 1 else ''}: "
-                     f"{_lista_texto(libres)}. Dime «acepta el primero» o el número del pedido.",
+                     f"{_lista_texto(libres)}. Dime «acepta el primero» o «el de cartón».",
                      _mostrar(libres, "reciclador"), {"lista": [s.id for s in libres[:6]], "foco": libres[0].id if len(libres) == 1 else None})
 
     if intencion == "aceptar_pedido":
@@ -156,13 +161,13 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
             if motivo == "no_esta":
                 return _resp("Ese pedido ya no está disponible; quizás otro reciclador lo tomó. Te muestro los que quedan.",
                              _mostrar(candidatos, "reciclador"), {"lista": [c.id for c in candidatos[:6]]})
-            return _resp("¿Cuál acepto? Dime «el primero», «el segundo» o el número del pedido.",
+            return _resp("¿Cuál acepto? Dime «el primero», «el segundo» o el material, o tócalo en la lista.",
                          _mostrar(candidatos, "reciclador"), {"lista": [c.id for c in candidatos[:6]]})
         try:
             s = ops.tomar_o_aceptar(db, s.id, u)
         except ops.OperacionError as e:
             return _resp(f"No pude aceptarlo: {e.detalle}.")
-        return _resp(f"Listo, aceptaste {corto(s)} en {s.direccion}. El vecino ya sabe que vas en camino.",
+        return _resp(f"Listo, aceptaste el recojo de {corto(s)} en {s.direccion}. El vecino ya sabe que vas en camino.",
                      _hecho(s, ruta="/reciclador"), {"foco": s.id})
 
     if intencion == "rechazar_pedido":
@@ -171,13 +176,13 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
         if not s:
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes pedidos asignados por responder. Si ya vas en camino y no puedes ir, avísale al vecino desde el panel.")
-            return _resp("¿Cuál rechazo? Dime el número del pedido.", _mostrar(candidatos, "reciclador"),
+            return _resp("¿Cuál rechazo? Dime «el primero», el material o tócalo en la lista.", _mostrar(candidatos, "reciclador"),
                          {"lista": [c.id for c in candidatos[:6]]})
         try:
             s = ops.rechazar(db, s.id, u)
         except ops.OperacionError as e:
             return _resp(f"No pude rechazarlo: {e.detalle}.")
-        return _resp(f"Hecho, rechacé el #{s.id}. Busco a otro reciclador para ese vecino.", _hecho(s))
+        return _resp(f"Hecho, rechacé el recojo de {corto(s)}. Busco a otro reciclador para ese vecino.", _hecho(s))
 
     if intencion == "ganancias":
         from app.api.v1.pc4 import ganancias  # import local: evita ciclo de importación
@@ -228,14 +233,14 @@ def ciudadano(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> dic
         if not s:
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes recojos por confirmar. Aparecen cuando el reciclador registra la foto y el peso.")
-            return _resp("¿Cuál confirmo? Dime el número del recojo.", _mostrar(candidatos, "ciudadano"),
+            return _resp("¿Cuál confirmo? Tócalo en la lista o dime el material.", _mostrar(candidatos, "ciudadano"),
                          {"lista": [c.id for c in candidatos[:6]]})
         try:
             s, creditos = ops.confirmar_entrega(db, s.id, u)
         except ops.OperacionError as e:
             return _resp(f"No pude confirmarlo: {e.detalle}.")
         db.refresh(u)
-        return _resp(f"¡Confirmado! Recibiste {creditos:g} eco-créditos por {corto(s)}. Ahora tienes {u.eco_creditos:g}.",
+        return _resp(f"¡Confirmado! Recibiste {creditos:g} eco-créditos por tus {corto(s)}. Ahora tienes {u.eco_creditos:g}.",
                      _hecho(s, "ciudadano", celebrar=True, refrescar_usuario=True))
 
     if intencion == "cancelar_solicitud":
@@ -252,9 +257,9 @@ def ciudadano(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> dic
                 return _resp("Tu reciclador ya va en camino, así que ya no puedo cancelarlo desde aquí.")
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes recojos que se puedan cancelar.")
-            return _resp("¿Cuál cancelo? Dime el número del recojo.", _mostrar(candidatos, "ciudadano"),
+            return _resp("¿Cuál cancelo? Tócalo en la lista o dime el material.", _mostrar(candidatos, "ciudadano"),
                          {"lista": [c.id for c in candidatos[:6]]})
-        return _resp(f"¿Seguro que cancelo {corto(s)}? Dime «sí» para cancelarlo o «no» para dejarlo.",
+        return _resp(f"¿Seguro que cancelo el recojo de {corto(s)}? Dime «sí» para cancelarlo o «no» para dejarlo.",
                      {"tipo": "pedir_confirmacion", "solicitud": item(s, "ciudadano")},
                      {"pendiente": {"tipo": "cancelar", "id": s.id}, "foco": s.id})
 
@@ -290,7 +295,7 @@ def ejecutar_pendiente(db: Session, u: Usuario, pendiente: dict) -> dict:
             s = ops.cancelar(db, int(pendiente["id"]), u)
         except (ops.OperacionError, KeyError, ValueError) as e:
             return _resp(f"No pude cancelarlo: {getattr(e, 'detalle', 'ya no está disponible')}.")
-        return _resp(f"Listo, cancelé {corto(s)}. Si fue un error, pídelo de nuevo cuando quieras.", _hecho(s, "ciudadano"))
+        return _resp(f"Listo, cancelé el recojo de {corto(s)}. Si fue un error, pídelo de nuevo cuando quieras.", _hecho(s, "ciudadano"))
     if pendiente.get("tipo") == "canje":
         from fastapi import HTTPException
 

@@ -256,6 +256,10 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
     pendiente = ctx.get("pendiente") if isinstance(ctx.get("pendiente"), dict) else None
     if local["intencion"] in nlu.COMANDOS:
         intencion = local["intencion"]
+    # Botón de una tarjeta del chat: la orden y el pedido llegan explícitos
+    forzar = ctx.get("forzar") if isinstance(ctx.get("forzar"), dict) else None
+    if forzar and forzar.get("intencion") in nlu.COMANDOS:
+        intencion = forzar["intencion"]
     if usuario.rol == "ciudadano":
         intencion = {"aceptar_pedido": "confirmar", "rechazar_pedido": "cancelar", "ganancias": "impacto"}.get(intencion, intencion)
     orden = None

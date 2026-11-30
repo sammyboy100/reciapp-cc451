@@ -8,7 +8,7 @@ import ReciMascota from "../components/Reci/ReciMascota";
 import { useAuth } from "../context/AuthContext";
 import { useFeedback } from "../context/FeedbackContext";
 import { useWebSocket } from "../hooks/useWebSocket";
-import { useVoz } from "../hooks/useVoz";
+import { useVoz, mensajeErrorVoz } from "../hooks/useVoz";
 import { useConfetti } from "../components/ui/useConfetti";
 import { usePerfil } from "../context/PerfilContext";
 import { detalleSala, reaccionar } from "../api/salas";
@@ -154,6 +154,8 @@ export default function SalaDetalle() {
     const t = await voz.escuchar();
     if (t) mandar(t, "voz");
   };
+
+  useEffect(() => { if (voz.error) avisar(mensajeErrorVoz(voz.error), "error", 6000); }, [voz.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const compartir = async () => {
     const txt = `Únete a mi sala "${sala.nombre}" en ReciApp con el código ${sala.codigo} ♻️`;

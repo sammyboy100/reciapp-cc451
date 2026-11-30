@@ -90,33 +90,23 @@ export default function CitizenHome() {
           </div>
         )}
 
-        {/* mapa + nueva solicitud */}
-        <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 18, marginTop: 22 }}>
-          <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "var(--sombra)", border: "1px solid var(--line)" }}>
-            <MapaPlaceholder height={300} label="Recicladores cerca de ti · Puente Piedra" radius={0} />
-            <button type="button" data-tour="nueva-solicitud" onClick={() => abrirModal()} style={{ position: "absolute", left: 18, bottom: 18, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 16, color: "#fff", background: "var(--green)", border: "none", borderRadius: 14, padding: "15px 24px", cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", display: "inline-flex", alignItems: "center", gap: 10 }}
-              onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
-              onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}>
-              <Icon name="plus" size={20} stroke="#fff" sw={2.6} />Nueva solicitud
-            </button>
-          </div>
-
-          <div style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 24, boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", padding: 26, display: "flex", flexDirection: "column" }}>
-            <img src={recciPose("mostrando-app")} alt="" className="rk-recci" style={{ position: "absolute", right: -6, bottom: -8, height: 168, zIndex: 1 }} />
-            <div style={{ position: "relative", zIndex: 2, maxWidth: "68%" }}>
+        {/* Una sola acción para pedir un recojo: tarjeta con el mapa de recicladores cercanos */}
+        <section aria-labelledby="pedir-t" className="pedir-card" style={{ position: "relative", overflow: "hidden", marginTop: 22, background: "var(--green)", borderRadius: 24, boxShadow: "0 14px 30px -16px rgba(51,134,44,.6)", display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.35fr)" }}>
+          <div style={{ position: "relative", padding: "26px 26px 24px", display: "flex", flexDirection: "column", minHeight: 280 }}>
+            <img src={recciPose("mostrando-app")} alt="" className="rk-recci" style={{ position: "absolute", right: 0, bottom: -8, height: 160, zIndex: 1 }} />
+            <div style={{ position: "relative", zIndex: 2, maxWidth: "72%" }}>
               <span style={{ width: 46, height: 46, borderRadius: 13, background: "var(--green-deep)", display: "grid", placeItems: "center" }}><Icon name="truck" size={24} stroke="#fff" /></span>
-              <h2 style={{ fontFamily: "var(--serif)", fontSize: 28, color: "#fff", margin: "14px 0 0", lineHeight: 1.06 }}>Solicitar recolección</h2>
-              <p style={{ fontFamily: "var(--sans)", fontSize: 15, color: "#fff", margin: "8px 0 0", lineHeight: 1.5 }}>Un reciclador pasa por tus materiales sin que salgas de casa.</p>
+              <h2 id="pedir-t" style={{ fontFamily: "var(--serif)", fontSize: 30, color: "#fff", margin: "14px 0 0", lineHeight: 1.06 }}>Solicitar recolección</h2>
+              <p style={{ fontFamily: "var(--sans)", fontSize: 15, color: "#fff", margin: "8px 0 0", lineHeight: 1.5 }}>Elige el material y la hora. Un reciclador de tu barrio pasa por tu puerta.</p>
             </div>
-            <button type="button" onClick={() => abrirModal()} style={{ position: "relative", zIndex: 2, marginTop: 20, alignSelf: "flex-start", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15.5, color: "var(--green-deep)", background: "#fff", border: "none", borderRadius: 14, padding: "13px 22px", cursor: "pointer", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", display: "inline-flex", alignItems: "center", gap: 9 }}
-              onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)"; }}
-              onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)"; }}>
-              Programar ahora
+            <button type="button" data-tour="nueva-solicitud" onClick={() => abrirModal()} className="rk-btn" style={{ "--rk-hover": "#eef7ea", position: "relative", zIndex: 2, marginTop: "auto", alignSelf: "flex-start", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 16, color: "var(--green-deep)", background: "#fff", border: "none", borderRadius: 14, padding: "14px 22px", cursor: "pointer", boxShadow: "0 10px 22px -14px rgba(0,0,0,.45)", display: "inline-flex", alignItems: "center", gap: 9 }}>
+              <Icon name="plus" size={19} stroke="var(--green-deep)" sw={2.4} />Nueva solicitud
             </button>
           </div>
-        </div>
+          <div className="pedir-mapa" aria-hidden="true" style={{ position: "relative", margin: 10, marginLeft: 0, borderRadius: 18, overflow: "hidden", minHeight: 260 }}>
+            <MapaPlaceholder height="100%" label="Recicladores cerca de ti · Puente Piedra" radius={0} />
+          </div>
+        </section>
 
         {/* impacto (reflexivo) + accesos */}
         <div style={{ marginTop: 18 }}>

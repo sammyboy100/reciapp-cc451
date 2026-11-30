@@ -194,3 +194,17 @@ h1, h2, h3, h4 { font-weight: 400; }
 }
 @keyframes recciPaso { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -7px; rotate: 3deg; } }
 @keyframes tourPulso { 0%, 100% { outline-color: #8cc47a; } 50% { outline-color: #33862c; } }
+
+/* Perfil como panel: quién eres a la izquierda, impacto y ajustes a la derecha */
+.perfil-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.perfil-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 980px) { .perfil-grid, .perfil-fila { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .mosaicos > [style*="span 2"] { grid-column: 1 / -1 !important; } }
+.mosaico:hover { border-color: #bfdcb3 !important; }
+.mosaico:active { transform: scale(.98); }
+
+/* Inicio: una sola tarjeta para pedir el recojo (acción + mapa) */
+@media (max-width: 760px) {
+  .pedir-card { grid-template-columns: 1fr !important; }
+  .pedir-card .pedir-mapa { margin: 0 10px 10px !important; min-height: 180px !important; }
+}

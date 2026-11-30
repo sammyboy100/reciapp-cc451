@@ -1,11 +1,11 @@
 export const MATERIALES = [
-  { id: "papel",        label: "Papel",        color: "var(--yellow)",     icon: "clipboard" },
-  { id: "carton",       label: "Cartón",       color: "var(--orange)",     icon: "home" },
-  { id: "plastico",     label: "Plástico",     color: "var(--pink)",       icon: "recycle" },
-  { id: "vidrio",       label: "Vidrio",       color: "var(--green)",      icon: "weight" },
-  { id: "metal",        label: "Metal",        color: "var(--ink-soft)",   icon: "shield" },
-  { id: "organico",     label: "Orgánico",     color: "var(--green-deep)", icon: "leaf" },
-  { id: "electronicos", label: "Electrónicos", color: "var(--blue)",       icon: "settings" },
+  { id: "papel",        label: "Papel",        color: "var(--yellow)",     icon: "papel" },
+  { id: "carton",       label: "Cartón",       color: "var(--orange)",     icon: "carton" },
+  { id: "plastico",     label: "Plástico",     color: "var(--pink)",       icon: "plastico" },
+  { id: "vidrio",       label: "Vidrio",       color: "var(--green)",      icon: "vidrio" },
+  { id: "metal",        label: "Metal",        color: "var(--ink-soft)",   icon: "metal" },
+  { id: "organico",     label: "Orgánico",     color: "var(--green-deep)", icon: "organico" },
+  { id: "electronicos", label: "Electrónicos", color: "var(--blue)",       icon: "electronicos" },
 ];
 export const MAT = Object.fromEntries(MATERIALES.map((m) => [m.id, m]));
 

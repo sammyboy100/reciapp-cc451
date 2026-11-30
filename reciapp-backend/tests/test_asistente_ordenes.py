@@ -150,3 +150,15 @@ def test_no_adivina_otro_material(client):
     r = _chat(client, h, "cancela el pedido de electrónicos")
     assert r["accion"]["tipo"] != "pedir_confirmacion"
     assert client.get(f"/api/solicitudes/{v['id']}", headers=h).json()["estado"] == "pendiente"
+
+
+def test_boton_de_tarjeta_usa_el_pedido_exacto(client):
+    """El botón de una tarjeta envía la orden con el pedido oculto (el id nunca se muestra)."""
+    h = _h(client, "carlos@reciapp.pe")
+    nueva = client.post("/api/solicitudes", headers=h, json={"tipo_residuo": "papel", "cantidad_kg": 6, "fecha_recoleccion": "2030-01-15",
+                                                             "franja_horaria": "noche", "direccion": "Av. Puente Piedra 7",
+                                                             "latitud": -11.86, "longitud": -77.07}).json()
+    hr = _h(client, "rosa.reciclador@reciapp.pe")
+    r = _chat(client, hr, "Tomar: 6 kg de papel", {"forzar": {"intencion": "aceptar_pedido", "id": nueva["id"]}})
+    assert r["accion"]["tipo"] == "solicitud_actualizada" and r["accion"]["solicitud"]["id"] == nueva["id"]
+    assert f"#{nueva['id']}" not in r["respuesta"]

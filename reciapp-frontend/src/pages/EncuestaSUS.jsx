@@ -47,7 +47,7 @@ export default function EncuestaSUS() {
   const progreso = resp.filter((x) => x !== null).length / 10;
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={() => { logout(); navigate("/login"); }} />
       <main className="screen" style={{ maxWidth: 760, margin: "0 auto", padding: "clamp(24px, 4vw, 40px) clamp(16px, 4vw, 32px) 120px" }}>
         <PageHead eyebrow="Tu opinión cuenta" title="¿Qué tal te parece ReciApp?" sub="10 preguntas cortas (unos 2 minutos). Nos ayuda a mejorar la app para todo el barrio." />
@@ -56,7 +56,7 @@ export default function EncuestaSUS() {
         )}
 
         {!datos ? <p style={{ fontFamily: "var(--sans)" }}>Cargando…</p> : resultado ? (
-          <section className="pop" style={{ textAlign: "center", background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 24, padding: "28px 22px", boxShadow: "0 3px 0 oklch(0.88 0.03 120)" }}>
+          <section className="pop" style={{ textAlign: "center", background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 24, padding: "28px 22px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
             <ReciMascota estado="celebrando" size={96} style={{ margin: "0 auto 14px" }} />
             <h2 style={{ fontFamily: "var(--serif)", fontSize: 30, margin: "0 0 4px", color: "var(--ink)" }}>¡Gracias, {user?.nombre?.split(" ")[0]}!</h2>
             <p style={{ fontFamily: "var(--sans)", fontSize: 15, color: "var(--ink-soft)", margin: "0 0 18px" }}>Tu experiencia con ReciApp:</p>
@@ -65,7 +65,7 @@ export default function EncuestaSUS() {
             <div style={{ marginTop: 22 }}><PrimaryButton type="button" onClick={() => navigate(-1)}>Volver</PrimaryButton></div>
           </section>
         ) : i < 10 ? (
-          <section aria-live="polite" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 24, padding: "22px 22px 26px", boxShadow: "0 3px 0 oklch(0.88 0.03 120)" }}>
+          <section aria-live="polite" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 24, padding: "22px 22px 26px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
             <div role="progressbar" aria-valuemin={0} aria-valuemax={10} aria-valuenow={i + 1} aria-label={`Pregunta ${i + 1} de 10`} style={{ height: 10, borderRadius: 999, background: "oklch(0.9 0.03 120)", overflow: "hidden", marginBottom: 18 }}>
               <div style={{ width: `${Math.max(4, progreso * 100)}%`, height: "100%", background: "var(--green)", borderRadius: 999, transition: "width .3s" }} />
             </div>
@@ -77,7 +77,7 @@ export default function EncuestaSUS() {
                 return (
                   <button key={k} type="button" role="radio" aria-checked={on} onClick={() => elegir(k + 1)} className={on ? "bump" : ""}
                     style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "14px 4px", minHeight: 96, borderRadius: 16, cursor: "pointer",
-                      border: "1.5px solid " + (on ? "var(--green)" : "var(--line)"), background: on ? "color-mix(in oklch, var(--green) 15%, var(--cream-card))" : "var(--cream-card)", boxShadow: on ? "0 3px 0 var(--green-deep)" : "none" }}>
+                      border: "1.5px solid " + (on ? "var(--green)" : "var(--line)"), background: on ? "color-mix(in oklch, var(--green) 15%, var(--cream-card))" : "var(--cream-card)", boxShadow: on ? "0 10px 22px -12px rgba(51,134,44,.55)" : "none" }}>
                     <span aria-hidden="true" style={{ fontSize: 30 }}>{CARAS[k]}</span>
                     <span style={{ fontFamily: "var(--sans)", fontSize: 12.5, fontWeight: 600, color: "var(--ink)", textAlign: "center", lineHeight: 1.2 }}>{txt}</span>
                   </button>

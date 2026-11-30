@@ -5,6 +5,7 @@ import { useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import Splash         from "./pages/Splash";
+import Landing        from "./pages/Landing";
 import Login          from "./pages/Login";
 import Register       from "./pages/Register";
 import AuthPage       from "./pages/AuthPage";
@@ -22,6 +23,13 @@ import BarraPWA       from "./components/PWA/BarraPWA";
 import SincronizadorGlobal from "./components/PWA/SincronizadorGlobal";
 import EncuestaSUS    from "./pages/EncuestaSUS";
 import AdminMetricas  from "./pages/AdminMetricas";
+import Canje          from "./pages/Canje";
+import CentrosAcopio  from "./pages/CentrosAcopio";
+import Ganancias      from "./pages/Ganancias";
+import Notificaciones from "./pages/Notificaciones";
+import RecuperarClave from "./pages/RecuperarClave";
+import Privacidad     from "./pages/Privacidad";
+import TutorialRecci  from "./components/Tutorial/TutorialRecci";
 
 const HAS_SEEN_KEY = "reciapp_splash_seen";
 const shouldShowSplash = () => !sessionStorage.getItem(HAS_SEEN_KEY);
@@ -29,7 +37,7 @@ const shouldShowSplash = () => !sessionStorage.getItem(HAS_SEEN_KEY);
 function RootRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Landing />;  // visitantes: página de inicio con el hero animado
   const map = { ciudadano:"/ciudadano", reciclador:"/reciclador", admin:"/admin" };
   return <Navigate to={map[user.rol] || "/perfil"} replace />;
 }
@@ -51,6 +59,7 @@ export default function App() {
           <Route path="/login"               element={<Login />} />
           <Route path="/register"            element={<Register tipo="ciudadano" />} />
           <Route path="/register/reciclador" element={<Register tipo="reciclador" />} />
+          <Route path="/recuperar"           element={<RecuperarClave />} />
         </Route>
       <Route path="/ciudadano"           element={<ProtectedRoute roles={["ciudadano"]}><CitizenHome /></ProtectedRoute>} />
       <Route path="/ciudadano/solicitudes" element={<ProtectedRoute roles={["ciudadano"]}><MisSolicitudes /></ProtectedRoute>} />
@@ -62,6 +71,11 @@ export default function App() {
       <Route path="/salas/:id"           element={<ProtectedRoute roles={["ciudadano", "reciclador"]}><SalaDetalle /></ProtectedRoute>} />
       <Route path="/encuesta"            element={<ProtectedRoute roles={["ciudadano", "reciclador"]}><EncuestaSUS /></ProtectedRoute>} />
       <Route path="/admin/metricas"      element={<ProtectedRoute roles={["admin"]}><AdminMetricas /></ProtectedRoute>} />
+      <Route path="/ciudadano/canje"     element={<ProtectedRoute roles={["ciudadano"]}><Canje /></ProtectedRoute>} />
+      <Route path="/ciudadano/centros"   element={<ProtectedRoute roles={["ciudadano"]}><CentrosAcopio /></ProtectedRoute>} />
+      <Route path="/reciclador/ganancias" element={<ProtectedRoute roles={["reciclador"]}><Ganancias /></ProtectedRoute>} />
+      <Route path="/notificaciones"      element={<ProtectedRoute><Notificaciones /></ProtectedRoute>} />
+      <Route path="/privacidad"          element={<Privacidad />} />
       <Route path="/sin-acceso" element={<NotFound />} />
       <Route path="*"           element={<NotFound />} />
     </Routes>
@@ -70,6 +84,7 @@ export default function App() {
       <AsistenteReci />
       <BarraPWA />
       <SincronizadorGlobal />
+      <TutorialRecci />
     </>
   );
 }

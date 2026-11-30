@@ -21,3 +21,8 @@ LLM_TIMEOUT: float = float(os.getenv("LLM_TIMEOUT", "20"))
 
 if not SECRET_KEY:
     raise ValueError("La variable de entorno SECRET_KEY no está definida")
+
+# Recuperación de contraseña: sin servidor de correo en la demo, el código se
+# imprime en el log del backend. Con DEMO_RECUPERACION=1 también se devuelve en
+# la respuesta para poder probar el flujo en clase. Nunca activarlo en producción.
+DEMO_RECUPERACION: bool = os.getenv("DEMO_RECUPERACION", "0") == "1"

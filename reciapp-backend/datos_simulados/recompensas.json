@@ -1,0 +1,11 @@
+{
+  "nota": "Catálogo de demostración. Los aliados son ficticios; el canje nunca entrega dinero (fuera de alcance, ver Informe PC2).",
+  "recompensas": [
+    {"id": "sorteo-bici", "nombre": "Boleto para el sorteo de una bicicleta", "descripcion": "Sorteo mensual entre vecinos que reciclan. Puedes comprar varios boletos.", "creditos": 50, "categoria": "sorteo", "aliado": "ReciApp", "pose": "celebrando"},
+    {"id": "bolsa-reutilizable", "nombre": "Bolsa reutilizable ReciApp", "descripcion": "Bolsa de tela para separar tus reciclables. Te la deja tu reciclador en el siguiente recojo.", "creditos": 120, "categoria": "producto", "aliado": "ReciApp", "pose": "bolsa"},
+    {"id": "descuento-bodega", "nombre": "10 % de descuento en Bodega Santa Rosa", "descripcion": "Cupón para una compra de hasta S/ 50. Válido 30 días.", "creditos": 150, "categoria": "descuento", "aliado": "Bodega Santa Rosa (aliado de demostración)", "pose": "mostrando-app"},
+    {"id": "menu-vecinal", "nombre": "Menú del día en Comedor Las Lomas", "descripcion": "Un menú completo (entrada, fondo y refresco).", "creditos": 250, "categoria": "descuento", "aliado": "Comedor Las Lomas (aliado de demostración)", "pose": "pulgar-arriba"},
+    {"id": "arbol-parque", "nombre": "Plantar un árbol en tu barrio", "descripcion": "Donación a la campaña de arborización del distrito. Recibes la foto de tu árbol.", "creditos": 400, "categoria": "donacion", "aliado": "Campaña vecinal Puente Piedra Verde", "pose": "saludando"},
+    {"id": "kit-compost", "nombre": "Kit de compostaje casero", "descripcion": "Compostera de 20 L y guía para convertir tus orgánicos en abono.", "creditos": 600, "categoria": "producto", "aliado": "ReciApp", "pose": "caja"}
+  ]
+}

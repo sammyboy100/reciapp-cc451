@@ -25,8 +25,9 @@ export function useWebSocket(onMessage, enabled = true, onOpen) {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
-    const wsBase = apiUrl.replace(/^https?/, "ws");
+    const env = import.meta.env.VITE_API_URL;
+    const apiUrl = env === "/" ? window.location.origin : (env || "http://localhost:8000");
+    const wsBase = apiUrl.replace(/^http/, "ws");   // https → wss, http → ws
     let delay = 1000;
     let stopped = false;   // evita reconexiones "zombi" tras desmontar
 

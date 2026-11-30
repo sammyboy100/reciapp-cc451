@@ -1,6 +1,7 @@
 // PWA: aviso de instalación (beforeinstallprompt) y estado sin conexión.
 import React, { useEffect, useState } from "react";
-import { Icon, ReciLogo } from "../ui/Primitivos";
+import { Icon } from "../ui/Primitivos";
+import { MarcaRecci } from "../Reci/ReciMascota";
 import { leerCola } from "../../lib/colaOffline";
 
 export default function BarraPWA() {
@@ -35,13 +36,13 @@ export default function BarraPWA() {
         </div>
       )}
       {evento && !oculto && (
-        <div className="pop" style={{ position: "fixed", left: 16, bottom: 18, zIndex: 80, maxWidth: 360, display: "flex", alignItems: "center", gap: 12, background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "12px 14px", boxShadow: "0 4px 0 oklch(0.85 0.03 120), 0 20px 40px -20px oklch(0.3 0.05 130 / 0.5)" }}>
-          <span style={{ width: 44, height: 44, borderRadius: 13, background: "var(--green)", display: "grid", placeItems: "center", flexShrink: 0 }}><ReciLogo size={28} /></span>
+        <div className="pop" style={{ position: "fixed", left: 16, bottom: 18, zIndex: 80, maxWidth: 360, display: "flex", alignItems: "center", gap: 12, background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "12px 14px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3), 0 20px 40px -20px oklch(0.3 0.05 130 / 0.5)" }}>
+          <MarcaRecci size={44} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontFamily: "var(--serif)", fontSize: 17, color: "var(--ink)" }}>Instala ReciApp</p>
             <p style={{ margin: 0, fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)" }}>Ábrela como app, incluso sin señal.</p>
           </div>
-          <button type="button" onClick={instalar} style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "#fff", background: "var(--green)", border: "none", borderRadius: 999, padding: "9px 14px", cursor: "pointer", boxShadow: "0 3px 0 var(--green-deep)" }}>Instalar</button>
+          <button type="button" onClick={instalar} style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "#fff", background: "var(--green)", border: "none", borderRadius: 12, padding: "10px 14px", cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)" }}>Instalar</button>
           <button type="button" aria-label="Ahora no" onClick={cerrar} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4 }}><Icon name="x" size={16} stroke="var(--ink-soft)" /></button>
         </div>
       )}

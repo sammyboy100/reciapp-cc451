@@ -111,7 +111,7 @@ export default function MapaTracking() {
   const centro  = posRec || destino || PUENTE_PIEDRA;
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={userName} role="ciudadano" onLogout={logout} />
       <main className="screen" style={{ maxWidth: 980, width: "100%", margin: "0 auto", padding: "clamp(20px, 3vw, 32px) clamp(16px, 4vw, 36px) 60px" }}>
         <button type="button" onClick={() => navigate("/ciudadano/solicitudes")} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", cursor: "pointer", fontFamily: "var(--sans)", fontWeight: 600, fontSize: 14.5, color: "var(--ink-soft)", padding: "6px 0", marginBottom: 12 }}>
@@ -120,7 +120,7 @@ export default function MapaTracking() {
 
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)", gap: 22, alignItems: "start" }} className="track-grid">
           {/* Mapa Leaflet real */}
-          <div style={{ borderRadius: 24, overflow: "hidden", boxShadow: "0 6px 0 var(--green-deep)" }}>
+          <div style={{ borderRadius: 24, overflow: "hidden", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)" }}>
             {/* Barra de estado */}
             <div style={{ background: "color-mix(in oklch, var(--green) 10%, var(--cream-card))", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--green-soft)" }}>
               <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13, color: "var(--green-deep)", display: "flex", alignItems: "center", gap: 8 }}>
@@ -159,7 +159,7 @@ export default function MapaTracking() {
           {/* Panel info */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* ETA + reciclador */}
-            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--green-soft)", borderRadius: 22, padding: 22, boxShadow: "0 3px 0 oklch(0.88 0.03 120)" }}>
+            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--green-soft)", borderRadius: 22, padding: 22, boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "var(--green)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12.5, letterSpacing: 0.5, textTransform: "uppercase", padding: "6px 14px", borderRadius: 999 }}>
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#fff", opacity: 0.8 }} />
                 {estado === "completada" ? "Completado" : estado === "asignada" ? "Asignado" : "En camino"}
@@ -177,14 +177,14 @@ export default function MapaTracking() {
                     <Icon name="star" size={13} stroke="var(--yellow)" />Reciclador verificado
                   </div>
                 </div>
-                <button type="button" style={{ width: 42, height: 42, borderRadius: "50%", background: "var(--green)", border: "none", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 3px 0 var(--green-deep)" }}>
+                <button type="button" style={{ width: 42, height: 42, borderRadius: "50%", background: "var(--green)", border: "none", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)" }}>
                   <Icon name="phone" size={19} stroke="#fff" />
                 </button>
               </div>
             </div>
 
             {/* Pasos del recojo */}
-            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: 22, boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: 22, boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
               <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: "var(--ink-soft)" }}>Estado del recojo</span>
               <div style={{ marginTop: 16 }}>
                 {PASOS_TRACK.map((p, i) => {

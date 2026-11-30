@@ -51,7 +51,7 @@ export default function PanelAccesibilidad() {
 
   return (
     <div style={{ display: "grid", gap: 18 }}>
-      <section id="preferencias" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "8px 22px 14px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+      <section id="preferencias" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "8px 22px 14px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
         <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "var(--ink)", margin: "14px 0 4px", display: "flex", alignItems: "center", gap: 10 }}><Icon name="settings" size={22} stroke="var(--green-deep)" />Voz y accesibilidad</h2>
         <p style={{ fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", margin: "0 0 4px" }}>También puedes pedírselo a Reci: «letra más grande», «habla más lento», «léeme en voz alta».</p>
         <Interruptor label="Asistente de voz" desc="Muestra el micrófono para dictar pedidos y mensajes." on={p.voz_activada} onChange={(v) => cambiar({ voz_activada: v })} />

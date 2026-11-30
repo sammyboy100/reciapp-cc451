@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { Icon, PageHead, Avatar, Field, PrimaryButton, Starburst } from "../components/ui/Primitivos";
+import { Icon, PageHead, Avatar, Field, PrimaryButton, GhostButton } from "../components/ui/Primitivos";
+import { recciPose } from "../components/Reci/ReciMascota";
 import { useAuth } from "../context/AuthContext";
 import { updateMe } from "../api/users";
 import PanelAccesibilidad from "../components/Perfil/PanelAccesibilidad";
@@ -52,16 +53,16 @@ export default function Profile() {
   const accent = esReciclador ? "var(--orange)" : "var(--green)";
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={userName} role={role} onLogout={logout} />
       <main className="screen" style={{ maxWidth: 720, width: "100%", margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 120px" }}>
         <PageHead eyebrow="Tu cuenta" title="Mi perfil" sub="Tus datos, tu impacto y cómo prefieres que ReciApp te hable." />
 
-        <div style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 22, padding: "24px 26px", boxShadow: "0 6px 0 var(--green-deep)", display: "flex", alignItems: "center", gap: 18, marginBottom: 22 }}>
-          <div style={{ position: "absolute", right: "-6%", top: "-40%", pointerEvents: "none", animation: "floaty 9s ease-in-out infinite" }}><Starburst points={18} color="var(--yellow)" size={92} inner={0.5} style={{ opacity: 0.85 }} /></div>
+        <div style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 22, padding: "24px 26px", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", display: "flex", alignItems: "center", gap: 18, marginBottom: 22 }}>
+          <img src={recciPose("pulgar-arriba")} alt="" className="rk-recci" style={{ position: "absolute", right: 8, bottom: -14, height: 132 }} />
           <Avatar name={userName} size={70} bg="var(--cream)" color="var(--green-deep)" />
           <div style={{ position: "relative", zIndex: 2, minWidth: 0 }}>
-            <h2 style={{ fontFamily: "var(--serif)", fontSize: 28, color: "#fff", margin: 0, lineHeight: 1.16 }}>{userName}</h2>
+            <h2 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 30, color: "#fff", margin: 0, lineHeight: 1.16 }}>{userName}</h2>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 8, background: "var(--green-deep)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, letterSpacing: 0.8, textTransform: "uppercase", padding: "5px 13px", borderRadius: 999 }}><Icon name={esReciclador ? "truck" : "user"} size={14} stroke="#fff" />{esReciclador ? "Reciclador" : "Ciudadano"}</span>
           </div>
         </div>
@@ -85,7 +86,7 @@ export default function Profile() {
         </form>
 
         <div style={{ display: "grid", gap: 18, marginTop: 34 }}>
-          <TarjetaImpacto creditos={user?.eco_creditos ?? 0} />
+          <TarjetaImpacto creditos={user?.eco_creditos ?? 0} canje={user?.rol === "ciudadano"} />
           <CheckInEmocional compacto />
           {user?.rol !== "admin" && (
             <button type="button" onClick={() => navigate("/encuesta")} style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left", width: "100%", background: "var(--cream-card)", border: "1.5px dashed var(--green-soft)", borderRadius: 20, padding: "14px 18px", cursor: "pointer" }}>
@@ -98,6 +99,11 @@ export default function Profile() {
             </button>
           )}
           <PanelAccesibilidad />
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <GhostButton onClick={() => window.dispatchEvent(new Event("reci:tutorial"))}><Icon name="star" size={16} />Ver el tutorial otra vez</GhostButton>
+            <GhostButton onClick={() => navigate("/notificaciones")}><Icon name="bell" size={16} />Mis notificaciones</GhostButton>
+            <GhostButton onClick={() => navigate("/privacidad")}><Icon name="shield" size={16} />Términos y privacidad</GhostButton>
+          </div>
         </div>
       </main>
     </div>

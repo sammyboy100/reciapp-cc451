@@ -1,7 +1,10 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ReciLogo, Starburst } from "../components/ui/Primitivos";
+import { MarcaRecci, recciPose, npc } from "../components/Reci/ReciMascota";
+
+// Pantalla de bienvenida: mismo fondo que el hero, Recci saluda y los vecinos esperan abajo.
+const FILA = [["madre", 8, 1], ["reciclador", 22, 3], ["estudiante", 36, 0], ["adulto-mayor", 64, 1], ["recicladora", 78, 3], ["nina", 91, 2]];
 
 export default function Splash({ onDone, onContinue }) {
   const navigate = useNavigate();
@@ -15,34 +18,26 @@ export default function Splash({ onDone, onContinue }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <motion.div
+    <motion.div className="rk-fondo"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      style={{ position: "fixed", inset: 0, zIndex: 9999, background: "var(--green)", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24 }}>
-      <img src="/bolsas.png" alt="" style={{ position: "absolute", top: "8%", right: "-8%", width: "min(360px, 50%)", opacity: 0.9, transform: "rotate(8deg)", animation: "floaty 10s ease-in-out infinite", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "14%", left: "10%", animation: "floaty 7s ease-in-out infinite" }}>
-        <Starburst points={16} color="var(--yellow)" size={80} inner={0.5} />
+      style={{ position: "fixed", inset: 0, zIndex: 9999, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24 }}>
+      <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "34%", pointerEvents: "none" }}>
+        {FILA.map(([id, x, z]) => (
+          <img key={id} src={npc(id)} alt="" style={{ position: "absolute", left: x + "%", bottom: -20 + (3 - z) * 8, height: `${62 + z * 12}%`, transform: "translateX(-50%)", zIndex: z,
+            filter: z < 2 ? `blur(${(2 - z) * 0.9}px) saturate(.85) brightness(1.05)` : "none", opacity: z < 2 ? 0.85 : 1 }} />
+        ))}
       </div>
-      <div style={{ position: "absolute", bottom: "20%", left: "16%", animation: "floaty 9s ease-in-out infinite" }}>
-        <Starburst points={22} color="var(--orange)" size={110} inner={0.52} />
-      </div>
-      <div style={{ position: "absolute", bottom: "16%", right: "14%", animation: "floaty 8s ease-in-out infinite" }}>
-        <Starburst points={20} color="var(--pink)" size={92} inner={0.5} />
-      </div>
-      <img src="/pie-basura.png" alt="" style={{ position: "absolute", left: 0, right: 0, bottom: 0, width: "100%", pointerEvents: "none" }} />
 
-      <div className="screen" style={{ position: "relative", zIndex: 3 }}>
-        <div style={{ width: 96, height: 96, borderRadius: 28, background: "var(--green-deep)", display: "grid", placeItems: "center", margin: "0 auto 24px", boxShadow: "0 8px 0 oklch(0.45 0.12 143)" }}>
-          <ReciLogo size={58} />
+      <div className="screen" style={{ position: "relative", zIndex: 3, marginTop: "-14vh" }}>
+        <img src={recciPose("saludando")} alt="" className="rk-recci rk-flota" style={{ height: "min(190px, 26vh)", display: "block", margin: "0 auto 10px" }} />
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
+          <MarcaRecci size={52} />
+          <h1 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: "clamp(48px, 8vw, 76px)", color: "var(--ink)", margin: 0, lineHeight: 1, letterSpacing: -1.5 }}>ReciApp</h1>
         </div>
-        <h1 style={{ fontFamily: "var(--serif)", fontSize: "clamp(52px, 9vw, 88px)", color: "#fff", margin: 0, lineHeight: 1 }}>
-          Reci<span style={{ fontStyle: "italic", color: "var(--cream)" }}>App</span>
-        </h1>
-        <p style={{ fontFamily: "var(--sans)", fontWeight: 600, fontSize: 17, color: "#fff", letterSpacing: 1, marginTop: 12 }}>
-          Recicla. Conecta. Transforma Lima.
-        </p>
-        <div style={{ width: 30, height: 30, border: "3px solid oklch(1 0 0 / 0.35)", borderTopColor: "#fff", borderRadius: "50%", margin: "30px auto 0", animation: "spin .8s linear infinite" }} />
+        <p style={{ display: "flex", justifyContent: "center", margin: "16px 0 0" }}><span className="rk-kick"><i />Recicla desde casa con tu voz</span></p>
+        <div style={{ width: 28, height: 28, border: "3px solid rgba(51,134,44,.25)", borderTopColor: "var(--green)", borderRadius: "50%", margin: "22px auto 0", animation: "spin .8s linear infinite" }} />
       </div>
     </motion.div>
   );

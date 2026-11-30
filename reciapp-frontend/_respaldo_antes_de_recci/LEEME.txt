@@ -1,0 +1,3 @@
+Respaldo de los 28 archivos que existían antes de integrar a Recci y unificar el estilo (30/11/2026).
+Para volver atrás: copia el contenido de esta carpeta encima de reciapp-frontend/.
+Los archivos nuevos (public/reciapp/...) no tienen respaldo porque no existían.

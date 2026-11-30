@@ -53,7 +53,7 @@ function TarjetaJornada({ j, rol, uid, onAccion }) {
   return (
     <article style={{ border: "1.5px solid var(--line)", borderRadius: 16, padding: 14, background: "var(--cream-card)" }}>
       <div style={{ display: "flex", gap: 12 }}>
-        <div role="img" aria-label={`Fecha ${d} de ${m}`} style={{ width: 56, flexShrink: 0, alignSelf: "flex-start", borderRadius: 12, background: "var(--green)", color: "#fff", textAlign: "center", padding: "6px 0", boxShadow: "0 3px 0 var(--green-deep)" }}>
+        <div role="img" aria-label={`Fecha ${d} de ${m}`} style={{ width: 56, flexShrink: 0, alignSelf: "flex-start", borderRadius: 12, background: "var(--green)", color: "#fff", textAlign: "center", padding: "6px 0", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)" }}>
           <div style={{ fontFamily: "var(--serif)", fontSize: 26, lineHeight: 1 }}>{d}</div>
           <div style={{ fontFamily: "var(--sans)", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>{m}</div>
         </div>
@@ -146,7 +146,7 @@ const JornadasSala = forwardRef(function JornadasSala({ salaId, rol, refrescoSal
   const pasadas = lista.filter((j) => j.estado === "completada").slice(-2);
 
   return (
-    <section aria-label="Jornadas de recojo compartidas" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "16px 18px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+    <section aria-label="Jornadas de recojo compartidas" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "16px 18px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
         <h2 style={{ fontFamily: "var(--serif)", fontSize: 21, margin: 0, color: "var(--ink)" }}>Jornadas de recojo</h2>
         {!nueva && rol === "ciudadano" && <GhostButton onClick={() => setNueva(true)}><Icon name="plus" size={15} stroke="var(--ink-soft)" />Organizar</GhostButton>}

@@ -20,7 +20,7 @@ export default function Paso3FechaFranja({ data, set }) {
           <button key={d.key} type="button" onClick={() => set({ dia: d.key })} style={{
             flexShrink: 0, width: 74, padding: "12px 0", borderRadius: 16, cursor: "pointer", textAlign: "center",
             border: "1.5px solid " + (data.dia === d.key ? "var(--green)" : "var(--line)"), background: data.dia === d.key ? "var(--green)" : "var(--cream-card)",
-            boxShadow: data.dia === d.key ? "0 4px 0 var(--green-deep)" : "0 2px 0 oklch(0.88 0.03 120)",
+            boxShadow: data.dia === d.key ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
           }}>
             <div style={{ fontFamily: "var(--sans)", fontWeight: 600, fontSize: 12.5, color: data.dia === d.key ? "oklch(0.95 0.03 120)" : "var(--ink-soft)" }}>{d.dow}</div>
             <div style={{ fontFamily: "var(--serif)", fontSize: 26, color: data.dia === d.key ? "#fff" : "var(--ink)", lineHeight: 1.1 }}>{d.num}</div>

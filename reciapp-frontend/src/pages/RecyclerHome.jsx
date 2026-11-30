@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Navbar from "../components/Navbar";
-import { Icon, PageHead, Avatar, GhostButton } from "../components/ui/Primitivos";
+import { Icon, PageHead, Avatar, GhostButton, PieVecinos } from "../components/ui/Primitivos";
 import TarjetaSolicitudEntrante from "../components/PanelReciclador/TarjetaSolicitudEntrante";
 import TarjetaSolicitudDisponible from "../components/PanelReciclador/TarjetaSolicitudDisponible";
 import FormularioEvidencia from "../components/PanelReciclador/FormularioEvidencia";
@@ -120,12 +120,12 @@ export default function RecyclerHome() {
   };
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={userName} role="reciclador" onLogout={logout} />
       <main className="screen" style={{ maxWidth: 1120, width: "100%", margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 60px" }}>
-        <PageHead eyebrow="Panel del reciclador" title={<span>Hola, <span style={{ color: "var(--orange)", fontStyle: "italic" }}>{userName}</span></span>} sub="Acepta recolecciones y registra tu ruta del día."
+        <PageHead eyebrow="Panel del reciclador" title={<span>Hola, <em style={{ color: "var(--green)" }}>{userName.split(" ")[0]}</em>.</span>} sub="Acepta recolecciones y registra tu ruta del día."
           right={
-            <button type="button" onClick={() => setDisponible(!disponible)} style={{ display: "inline-flex", alignItems: "center", gap: 11, background: disponible ? "var(--green)" : "var(--cream-card)", border: "1.5px solid " + (disponible ? "var(--green)" : "var(--line)"), borderRadius: 999, padding: "8px 8px 8px 18px", cursor: "pointer", boxShadow: disponible ? "0 4px 0 var(--green-deep)" : "0 2px 0 oklch(0.88 0.03 120)" }}>
+            <button type="button" onClick={() => setDisponible(!disponible)} style={{ display: "inline-flex", alignItems: "center", gap: 11, background: disponible ? "var(--green)" : "var(--cream-card)", border: "1.5px solid " + (disponible ? "var(--green)" : "var(--line)"), borderRadius: 999, padding: "8px 8px 8px 18px", cursor: "pointer", boxShadow: disponible ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
               <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14.5, color: disponible ? "#fff" : "var(--ink-soft)" }}>{disponible ? "Disponible" : "No disponible"}</span>
               <span style={{ width: 44, height: 26, borderRadius: 999, background: disponible ? "var(--green-deep)" : "var(--line)", position: "relative", transition: "background .2s" }}><span style={{ position: "absolute", top: 3, left: disponible ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "#fff", transition: "left .2s", boxShadow: "0 1px 3px oklch(0 0 0 / 0.3)" }} /></span>
             </button>
@@ -157,7 +157,7 @@ export default function RecyclerHome() {
                         border: "1.5px solid " + (i === activaIdx ? "var(--green)" : "var(--line)"),
                         background: i === activaIdx ? "var(--green)" : "var(--cream-card)",
                         color: i === activaIdx ? "#fff" : "var(--ink-soft)",
-                        boxShadow: i === activaIdx ? "0 3px 0 var(--green-deep)" : "0 2px 0 oklch(0.88 0.03 120)",
+                        boxShadow: i === activaIdx ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
                         transition: "all .15s",
                       }}
                     >
@@ -168,7 +168,7 @@ export default function RecyclerHome() {
                 </div>
               )}
 
-              <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--green-soft)", borderRadius: 20, padding: 16, boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+              <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--green-soft)", borderRadius: 20, padding: 16, boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
                 {/* Mapa Leaflet con GPS + ruta A* */}
                 <MapaNavegacion
                   solicitud={activa?._raw ?? null}
@@ -236,6 +236,7 @@ export default function RecyclerHome() {
           </div>
         </div>
       </main>
+      <PieVecinos>Gracias por mantener limpio Puente Piedra</PieVecinos>
     </div>
   );
 }

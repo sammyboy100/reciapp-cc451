@@ -12,7 +12,7 @@ export default function TarjetaSolicitudDisponible({ s, onTomar }) {
   };
 
   return (
-    <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+    <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
       <div style={{ display: "flex", gap: 12, minWidth: 0 }}>
         <Avatar name={s.ciudadano} size={42} bg="var(--orange-soft, var(--green-soft))" />
         <div style={{ minWidth: 0 }}>
@@ -34,7 +34,7 @@ export default function TarjetaSolicitudDisponible({ s, onTomar }) {
       <p style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", margin: "12px 0 0" }}><Icon name="pin" size={15} stroke="var(--ink-soft)" />{s.direccion}</p>
 
       <button type="button" disabled={estado === "cargando"} onClick={tomar}
-        style={{ width: "100%", marginTop: 16, fontFamily: "var(--serif)", fontSize: 17, color: "#fff", background: "var(--orange)", border: "none", borderRadius: 999, padding: 12, cursor: estado === "cargando" ? "default" : "pointer", opacity: estado === "cargando" ? 0.7 : 1, boxShadow: "0 4px 0 oklch(0.6 0.15 50)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+        style={{ width: "100%", marginTop: 16, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, color: "#fff", background: "var(--orange)", border: "none", borderRadius: 14, padding: 12, cursor: estado === "cargando" ? "default" : "pointer", opacity: estado === "cargando" ? 0.7 : 1, boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         <Icon name="truck" size={18} stroke="#fff" />{estado === "cargando" ? "Tomando…" : "Tomar esta solicitud"}
       </button>
     </div>

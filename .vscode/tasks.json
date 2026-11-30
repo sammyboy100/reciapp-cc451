@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ReciApp 1: levantar con Docker",
+      "type": "shell",
+      "command": "docker compose up -d --build && docker compose ps",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ReciApp 2: túnel trycloudflare",
+      "type": "shell",
+      "command": "docker run --rm --network reciapp_default cloudflare/cloudflared:latest tunnel --url http://web:4173",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ReciApp: compartir (levantar + túnel)",
+      "dependsOrder": "sequence",
+      "dependsOn": ["ReciApp 1: levantar con Docker", "ReciApp 2: túnel trycloudflare"],
+      "problemMatcher": []
+    }
+  ]
+}

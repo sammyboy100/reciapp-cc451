@@ -2,10 +2,11 @@
 // src/components/ui/Primitivos.jsx
 // Átomos visuales compartidos de ReciApp (sin dependencias de UI kits).
 // Estilos inline; las variables de color y @keyframes viven en styles/reciapp.css.
-// Imágenes: deja bolsas.png y pie-basura.png en /public  (se usan como "/bolsas.png").
+// Personajes: Recci y los vecinos del pack de marca viven en /public/reciapp.
 // ============================================================
 import React, { useState } from "react";
 import { ESTADOS } from "../../lib/datos";
+import { MarcaRecci, recciPose, npc } from "../Reci/ReciMascota";
 
 /* ---------- Sistema de iconos (stroke) ---------- */
 export const ICONS = {
@@ -116,30 +117,27 @@ export function EyeToggle({ show, onClick }) {
 
 /* ---------- Botones ---------- */
 export function PrimaryButton({ children, loading, type = "submit", onClick, full, color = "var(--green)", deep = "var(--green-deep)", size = "lg" }) {
-  const pad = size === "sm" ? "11px 18px" : "14px 22px";
-  const fs = size === "sm" ? 16 : 20;
+  // Mismo botón que el hero de inicio: sans 700, esquinas 14px, sombra suave teñida
+  const pad = size === "sm" ? "0 18px" : "0 24px";
+  const h = size === "sm" ? 44 : 52;
+  const sombra = "inset 0 1px 0 rgba(255,255,255,.28), 0 10px 24px -10px color-mix(in oklch, " + color + " 75%, transparent)";
   return (
-    <button type={type} disabled={loading} onClick={onClick} style={{
+    <button type={type} disabled={loading} onClick={onClick} className="rk-btn" style={{
       border: "none", cursor: loading ? "wait" : "pointer", background: color, color: "#fff",
-      fontFamily: "var(--serif)", fontSize: fs, padding: pad, borderRadius: 999, width: full ? "100%" : "auto",
-      boxShadow: "0 5px 0 " + deep, transition: "transform .12s, box-shadow .12s",
+      fontFamily: "var(--sans)", fontWeight: 700, fontSize: size === "sm" ? 15 : 16.5, padding: pad, minHeight: h, borderRadius: 14, width: full ? "100%" : "auto",
+      boxShadow: sombra, "--rk-hover": deep,
       display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, whiteSpace: "nowrap",
-    }}
-      onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(3px)"; e.currentTarget.style.boxShadow = "0 2px 0 " + deep; }}
-      onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 5px 0 " + deep; }}
-      onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 5px 0 " + deep; }}>
+    }}>
       {loading ? <span style={{ width: 20, height: 20, border: "2.5px solid oklch(1 0 0 / 0.4)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin .7s linear infinite" }} /> : children}
     </button>
   );
 }
 
-export function GhostButton({ children, onClick, color = "var(--ink-soft)", type = "button" }) {
-  const [h, setH] = useState(false);
+export function GhostButton({ children, onClick, color = "var(--ink)", type = "button" }) {
   return (
-    <button type={type} onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
-      style={{ border: "1.5px solid " + (h ? "var(--ink-soft)" : "var(--line)"), background: h ? "var(--cream)" : "transparent", color: color,
-        fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, padding: "12px 20px", borderRadius: 999, cursor: "pointer",
-        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "background .15s, border-color .15s" }}>
+    <button type={type} onClick={onClick} className="rk-ghost"
+      style={{ border: "1px solid rgba(34,48,31,.12)", color, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, minHeight: 46, padding: "0 20px", borderRadius: 14, cursor: "pointer",
+        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
       {children}
     </button>
   );
@@ -183,7 +181,7 @@ export function MaterialCard({ mat, selected, onClick, compact }) {
         background: active ? "color-mix(in oklch, " + mat.color + " 14%, var(--cream-card))" : "var(--cream-card)",
         border: "2px solid " + (active ? mat.color : hover ? mat.color : "var(--line)"),
         borderRadius: 18, padding: compact ? "14px 10px 12px" : "18px 12px 16px", cursor: "pointer", minWidth: 0, position: "relative",
-        boxShadow: hover || active ? "0 10px 22px -14px oklch(0.3 0.04 130 / 0.5)" : "0 2px 0 oklch(0.88 0.03 120)",
+        boxShadow: hover || active ? "0 10px 22px -14px oklch(0.3 0.04 130 / 0.5)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
         transform: hover && !active ? "translateY(-3px)" : "none", transition: "transform .15s, box-shadow .15s, border-color .15s, background .15s",
       }}>
       {active && <span style={{ position: "absolute", top: 8, right: 8, width: 20, height: 20, borderRadius: "50%", background: mat.color, display: "grid", placeItems: "center" }}><Icon name="check" size={13} stroke="#fff" sw={3} /></span>}
@@ -198,7 +196,7 @@ export function MaterialCard({ mat, selected, onClick, compact }) {
 
 /* ---------- Tarjeta contenedora ---------- */
 export function Card({ children, style, pad = 22 }) {
-  return <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: pad, boxShadow: "0 2px 0 oklch(0.88 0.03 120)", ...style }}>{children}</div>;
+  return <div style={{ background: "var(--cream-card)", border: "1px solid var(--line)", borderRadius: 20, padding: pad, boxShadow: "var(--sombra)", ...style }}>{children}</div>;
 }
 
 /* ---------- Avatar con inicial ---------- */
@@ -211,8 +209,8 @@ export function PageHead({ eyebrow, title, sub, right }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end", justifyContent: "space-between", marginBottom: 24 }}>
       <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-        {eyebrow && <span style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "var(--green-deep)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11.5, letterSpacing: 1.2, textTransform: "uppercase", padding: "7px 14px", borderRadius: 999 }}>{eyebrow}</span>}
-        <h1 style={{ fontFamily: "var(--serif)", fontSize: "clamp(32px, 4.4vw, 48px)", color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.16, letterSpacing: -0.5, paddingBottom: 4 }}>{title}</h1>
+        {eyebrow && <span className="rk-kick"><i />{eyebrow}</span>}
+        <h1 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: "clamp(34px, 4.6vw, 52px)", color: "var(--ink)", margin: "12px 0 0", lineHeight: 1.08, letterSpacing: -1, paddingBottom: 4 }}>{title}</h1>
         {sub && <p style={{ fontFamily: "var(--sans)", fontSize: 16.5, color: "var(--ink-soft)", margin: "10px 0 0" }}>{sub}</p>}
       </div>
       {right}
@@ -281,33 +279,32 @@ export function TornEdge({ fill, flip }) {
   );
 }
 
-/* ---------- Panel de marca (lado verde) ---------- */
+/* ---------- Panel de marca (mismo fondo que el hero de inicio) ----------
+   Recci saluda en el centro y los vecinos del pack forman la fila de abajo,
+   con profundidad (los de atrás más pequeños y desenfocados). */
+const FILA = [
+  { id: "adulto-mayor", x: 2, h: 150, z: 1 }, { id: "recicladora", x: 17, h: 196, z: 3 }, { id: "estudiante", x: 33, h: 132, z: 0 },
+  { id: "madre", x: 46, h: 176, z: 2 }, { id: "reciclador", x: 63, h: 206, z: 3 }, { id: "nina", x: 79, h: 128, z: 1 }, { id: "vecino-joven", x: 88, h: 166, z: 2 },
+];
 export function BrandPanel({ brandRight }) {
   return (
-    <div style={{ position: "relative", height: "100%", minHeight: 280, background: "var(--green)", overflow: "hidden", display: "flex", flexDirection: "column", padding: "clamp(28px, 4vw, 56px)" }}>
-      <TornEdge fill="var(--cream-card)" flip={brandRight} />
-      <img src="/bolsas.png" alt="" style={{ position: "absolute", top: "5%", right: "-12%", width: "clamp(240px, 42%, 360px)", height: "auto", zIndex: 0, opacity: 0.92, transform: "rotate(7deg)", animation: "floaty 11s ease-in-out infinite", pointerEvents: "none" }} />
-      <img src="/bolsas.png" alt="" style={{ position: "absolute", top: "19%", left: "-16%", width: "clamp(190px, 34%, 290px)", height: "auto", zIndex: 0, opacity: 0.85, transform: "scaleX(-1) rotate(5deg)", animation: "floaty 13s ease-in-out infinite", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "6%", right: "23%", animation: "floaty 7s ease-in-out infinite" }}><Starburst points={16} color="var(--yellow)" size={86} inner={0.5} /></div>
-      <div style={{ position: "absolute", bottom: "16%", left: "5%", animation: "floaty 9s ease-in-out infinite" }}><Starburst points={20} color="var(--orange)" size={108} inner={0.52} /></div>
-      <div style={{ position: "absolute", top: "40%", right: "9%", animation: "floaty 8s ease-in-out infinite" }}><Starburst points={22} color="var(--pink)" size={100} inner={0.5} /></div>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 12, position: "relative", zIndex: 3 }}>
-        <div style={{ width: 54, height: 54, borderRadius: 15, background: "var(--green-deep)", display: "grid", placeItems: "center", boxShadow: "0 4px 0 oklch(0.45 0.12 143)" }}><ReciLogo size={33} /></div>
-        <span style={{ fontFamily: "var(--serif)", fontSize: 37, color: "#fff", letterSpacing: 0.3 }}>Reci<span style={{ fontStyle: "italic" }}>App</span></span>
+    <div className="rk-fondo" style={{ position: "relative", height: "100%", minHeight: 280, overflow: "hidden", display: "flex", flexDirection: "column", padding: "clamp(24px, 3.4vw, 44px)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 11, position: "relative", zIndex: 3 }}>
+        <MarcaRecci size={48} />
+        <span style={{ fontFamily: "var(--serif)", fontSize: 30, color: "var(--ink)", letterSpacing: -0.3 }}>ReciApp</span>
       </div>
 
-      <div style={{ position: "relative", zIndex: 3, marginTop: "auto", marginBottom: "clamp(150px, 22%, 190px)", maxWidth: 540 }}>
-        <p style={{ fontFamily: "var(--sans)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 2.5, fontSize: 13, color: "#fff", margin: "0 0 14px" }}>Plataforma ciudadana de reciclaje</p>
-        <h1 style={{ fontFamily: "var(--serif)", color: "#fff", margin: 0, lineHeight: 1.02, fontSize: "clamp(38px, 5vw, 68px)", letterSpacing: -0.5 }}>Únete a la<br /><span style={{ color: "var(--cream)", fontStyle: "italic" }}>Revolución</span><br />del Reciclaje</h1>
-        <p style={{ fontFamily: "var(--sans)", color: "#fff", fontSize: 17, lineHeight: 1.6, marginTop: 22, maxWidth: 420 }}>Recicla, suma puntos y conéctate con recicladores de tu ciudad.</p>
+      <div className="brand-copy" style={{ position: "relative", zIndex: 3, marginTop: "clamp(28px, 6vh, 64px)", maxWidth: 470 }}>
+        <span className="rk-kick"><i />Reciclaje con voz, en comunidad</span>
+        <h1 style={{ fontFamily: "var(--serif)", fontWeight: 400, color: "var(--ink)", margin: "14px 0 0", lineHeight: 1.04, fontSize: "clamp(36px, 4.4vw, 58px)", letterSpacing: -1 }}>Recicla desde casa <em style={{ color: "var(--green)" }}>con tu voz.</em></h1>
+        <p style={{ fontFamily: "var(--sans)", color: "var(--ink-soft)", fontSize: 16.5, lineHeight: 1.6, marginTop: 16, maxWidth: 400 }}>Dile a Reci qué tienes y un reciclador formal de tu barrio pasa por tu puerta.</p>
       </div>
 
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 1, pointerEvents: "none" }}>
-        <div style={{ position: "relative", zIndex: 3, display: "flex", justifyContent: "flex-end", gap: 26, color: "#fff", fontFamily: "var(--sans)", fontWeight: 600, fontSize: 14, padding: "0 clamp(28px, 4vw, 56px) 12px" }}>
-          <span>♻ 8.4 t recicladas</span><span>· 1.2k ciudadanos</span>
-        </div>
-        <img src="/pie-basura.png" alt="" style={{ display: "block", width: "100%", height: "auto", marginTop: -2 }} />
+      <div className="brand-gente" aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "46%", zIndex: 2, pointerEvents: "none" }}>
+        <img src={recciPose("saludando")} alt="" className="rk-flota" style={{ position: "absolute", right: brandRight ? "auto" : "6%", left: brandRight ? "6%" : "auto", bottom: "62%", height: "min(190px, 46%)", zIndex: 5, filter: "drop-shadow(0 16px 22px rgba(34,48,31,.22))" }} />
+        {FILA.map((n) => (
+          <img key={n.id} src={npc(n.id)} alt="" style={{ position: "absolute", bottom: -14 + (3 - n.z) * 8, left: n.x + "%", height: `min(${n.h}px, ${n.h / 2.6}%)`, zIndex: n.z, filter: n.z < 2 ? `blur(${(2 - n.z) * 0.9}px) saturate(.85) brightness(1.06)` : "none", opacity: n.z < 2 ? 0.88 : 1 }} />
+        ))}
       </div>
     </div>
   );
@@ -316,7 +313,7 @@ export function BrandPanel({ brandRight }) {
 /* ---------- Layout de autenticación (split brand + formulario) ---------- */
 export function AuthLayout({ brandSide = "left", children }) {
   return (
-    <div className="stage paper-tex">
+    <div className="stage rk-fondo">
       <div className="card" data-brand={brandSide === "right" ? "right" : "left"}>
         <div className="panel panel-brand"><BrandPanel brandRight={brandSide === "right"} /></div>
         <div className="panel panel-form no-bar">
@@ -324,5 +321,26 @@ export function AuthLayout({ brandSide = "left", children }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ---------- Pie con vecinos (cierre común de las páginas internas) ----------
+   La misma multitud del hero en versión quieta: los de atrás más chicos y
+   desenfocados, los de adelante nítidos. Decorativo (aria-hidden). */
+const PIE = [
+  ["comerciante", 3, 0], ["madre", 10, 2], ["estudiante", 19, 1], ["recicladora", 27, 3], ["adulto-mayor", 37, 1], ["nina", 45, 2],
+  ["profesional", 53, 0], ["reciclador", 61, 3], ["ambientalista", 71, 1], ["vecino-joven", 79, 2], ["madre", 88, 0], ["estudiante", 94, 2],
+];
+export function PieVecinos({ children }) {
+  return (
+    <footer style={{ position: "relative", marginTop: 40, paddingTop: 26, overflow: "hidden" }}>
+      {children && <p style={{ position: "relative", zIndex: 5, textAlign: "center", margin: "0 auto", padding: "0 20px", fontFamily: "var(--serif)", fontSize: "clamp(20px, 2.4vw, 26px)", color: "var(--ink)" }}>{children}</p>}
+      <div aria-hidden="true" style={{ position: "relative", height: 150, marginTop: 10 }}>
+        {PIE.map(([id, x, z], i) => (
+          <img key={i} src={npc(id)} alt="" loading="lazy" style={{ position: "absolute", bottom: -18 + (3 - z) * 7, left: x + "%", height: 92 + z * 20, zIndex: z, transform: "translateX(-50%)",
+            filter: z < 2 ? `blur(${(2 - z) * 0.9}px) saturate(.85) brightness(1.05)` : "none", opacity: z < 2 ? 0.85 : 1 }} />
+        ))}
+      </div>
+    </footer>
   );
 }

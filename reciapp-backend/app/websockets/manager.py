@@ -50,7 +50,13 @@ class ConnectionManager:
                 self.disconnect(user_id, ws)
 
     def notify_from_thread(self, user_id: int, message: dict) -> None:
-        """Envía notificación desde un hilo de background sin bloquear."""
+        """Envía notificación desde un hilo de background sin bloquear.
+        Los avisos importantes se guardan también en el historial (PC4)."""
+        try:
+            from app.services.notificaciones import desde_evento
+            desde_evento(user_id, message)
+        except Exception:
+            pass
         if not self._loop or not self._loop.is_running():
             return
         if user_id not in self._connections:

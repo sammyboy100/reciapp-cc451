@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { Icon, PageHead, PrimaryButton, GhostButton, Field, Starburst } from "../components/ui/Primitivos";
+import { Icon, PageHead, PrimaryButton, GhostButton, Field, PieVecinos } from "../components/ui/Primitivos";
 import { useAuth } from "../context/AuthContext";
 import { useFeedback } from "../context/FeedbackContext";
 import { misSalas, explorarSalas, crearSala, unirsePorCodigo, unirseSala } from "../api/salas";
@@ -31,7 +31,7 @@ function SalaCard({ s, onAbrir, onUnirse }) {
   return (
     <div onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{ background: "var(--cream-card)", border: "1.5px solid " + (h ? t.color : "var(--line)"), borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 12,
-        boxShadow: h ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.55)" : "0 2px 0 oklch(0.88 0.03 120)", transform: h ? "translateY(-3px)" : "none", transition: "all .15s" }}>
+        boxShadow: h ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", transform: h ? "translateY(-3px)" : "none", transition: "all .15s" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span style={{ width: 50, height: 50, borderRadius: 15, background: t.color, display: "grid", placeItems: "center", fontSize: 26, flexShrink: 0, boxShadow: "inset 0 -4px 0 oklch(0 0 0 / 0.12)" }}>{s.emoji || "♻️"}</span>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -131,15 +131,15 @@ export default function Salas() {
   };
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={() => { logout(); navigate("/login"); }} />
-      <main className="screen" style={{ maxWidth: 1120, margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 120px", position: "relative" }}>
-        <div style={{ position: "absolute", right: "2%", top: 10, pointerEvents: "none", animation: "floaty 9s ease-in-out infinite", zIndex: 0 }}><Starburst points={18} color="var(--pink)" size={74} inner={0.52} style={{ opacity: 0.8 }} /></div>
-        <PageHead eyebrow="Comunidad" title={<>Reciclar <span style={{ color: "var(--green)", fontStyle: "italic" }}>juntos</span> rinde más</>}
+      <main className="screen" style={{ maxWidth: 1120, margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 24px", position: "relative" }}>
+        
+        <PageHead eyebrow="Comunidad" title={<>Reciclar <em style={{ color: "var(--green)" }}>juntos</em> rinde más</>}
           sub="Únete a la sala de tu barrio, colegio o condominio: metas compartidas, ranking y chat en vivo."
           right={<PrimaryButton type="button" size="sm" onClick={() => setCrear(true)}><Icon name="plus" size={18} stroke="#fff" />Crear sala</PrimaryButton>} />
 
-        <form onSubmit={unirCodigo} style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap", background: "var(--cream-card)", border: "1.5px dashed var(--green-soft)", borderRadius: 20, padding: "16px 18px", marginBottom: 26 }}>
+        <form onSubmit={unirCodigo} style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap", background: "var(--cream-card)", border: "1px solid var(--line)", boxShadow: "var(--sombra)", borderRadius: 20, padding: "16px 18px", marginBottom: 26, position: "relative" }}>
           <div style={{ flex: "1 1 240px" }}>
             <Field label="¿Te invitaron? Ingresa el código" value={codigo} maxLength={8} onChange={(v) => { setCodigo(v.toUpperCase()); setErrCodigo(""); }} placeholder="Ej. STROSA" error={errCodigo} />
           </div>
@@ -165,6 +165,7 @@ export default function Salas() {
           </div>
         </>}
       </main>
+      <PieVecinos>Cada sala es un barrio que recicla junto</PieVecinos>
       {crear && <CrearSalaSheet onClose={() => setCrear(false)} onCreada={(s) => { setCrear(false); avisar("¡Sala creada! Comparte el código " + s.codigo, "exito", 5000); navigate(`/salas/${s.id}`); }} />}
     </div>
   );

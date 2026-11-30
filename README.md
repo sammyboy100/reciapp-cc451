@@ -1,7 +1,7 @@
 # ♻ ReciApp: reciclaje con voz, en comunidad
 
 **Curso:** CC451 Interacción Humano Computador · UNI · 2026-2
-**Entrega actual:** Práctica Calificada 03, prototipo funcional al ~80 % ([estado](docs/ESTADO-PC3.md))
+**Entrega actual:** PC4, prototipo funcional al ~95 %: 25 de 25 pantallas ([estado](docs/ESTADO-PC4.md) · [historias nuevas](docs/historias-pc4.md))
 **Repositorio:** https://github.com/sebaswaton/PC2-IHC
 **Equipo:** Sebastian Sergio Ninasivincha · Darcy Ortega Sullcaccori · Giordano Daniel Medrano Cangalaya · Erick Daniel Ortega Moran
 **Licencia:** [MIT](LICENSE)

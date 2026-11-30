@@ -1,29 +1,32 @@
 // Nivel reflexivo de Norman: el usuario ve el significado de su esfuerzo
 // (CO₂ evitado, árboles equivalentes, nivel que crece como una planta).
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AnimatedCounter from "../ui/AnimatedCounter";
-import { Icon, Starburst } from "../ui/Primitivos";
+import { Icon } from "../ui/Primitivos";
+import { recciPose } from "../Reci/ReciMascota";
 import { getImpacto } from "../../api/perfil";
 
 const PLANTA = { Semilla: "🌰", Brote: "🌱", "Árbol": "🌳", Bosque: "🌲🌳🌲" };
 
-export default function TarjetaImpacto({ creditos = 0 }) {
+export default function TarjetaImpacto({ creditos = 0, canje = true }) {
   const [imp, setImp] = useState(null);
+  const navigate = useNavigate();
   useEffect(() => { getImpacto().then(setImp).catch(() => setImp({ kg_total: 0, co2_evitado_kg: 0, arboles_equivalentes: 0, recolecciones: 0, nivel: { nombre: "Semilla", mensaje: "Todo gran bosque empezó así.", progreso: 0, siguiente: "Brote", kg_para_siguiente: 10 } })); }, []);
   if (!imp) return <div style={{ height: 210, borderRadius: 24, background: "var(--cream-card)", border: "1.5px solid var(--line)" }} />;
   const n = imp.nivel;
   return (
-    <div style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 24, boxShadow: "0 6px 0 var(--green-deep)", padding: "22px 24px", color: "#fff" }}>
-      <div style={{ position: "absolute", right: -30, top: -34, pointerEvents: "none", animation: "floaty 9s ease-in-out infinite" }}><Starburst points={20} color="var(--yellow)" size={130} inner={0.55} style={{ opacity: 0.9 }} /></div>
+    <div style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 24, boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", padding: "22px 24px", color: "#fff" }}>
+      <img src={recciPose("celebrando")} alt="" className="rk-recci rk-flota" style={{ position: "absolute", right: 14, top: 10, height: 118 }} />
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14 }}>
         <span className="planta" aria-hidden="true" style={{ fontSize: 44, lineHeight: 1 }}>{PLANTA[n.nombre] || "🌱"}</span>
         <div>
-          <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase", color: "#fff" }}>Tu nivel ReciApp</span>
-          <h3 style={{ fontFamily: "var(--serif)", fontSize: 32, margin: 0, lineHeight: 1.05 }}>{n.nombre}</h3>
+          <span className="rk-kick claro"><i />Tu nivel ReciApp</span>
+          <h3 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 34, margin: 0, lineHeight: 1.05 }}>{n.nombre}</h3>
         </div>
       </div>
-      <p style={{ position: "relative", fontFamily: "var(--sans)", fontSize: 15, margin: "8px 0 12px", color: "#fff" }}>{n.mensaje}</p>
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(n.progreso * 100)} aria-label={`Progreso al siguiente nivel ${Math.round(n.progreso * 100)}%`} style={{ position: "relative", height: 12, borderRadius: 999, background: "oklch(0.45 0.12 143)", overflow: "hidden" }}>
+      <p style={{ position: "relative", fontFamily: "var(--sans)", fontSize: 15, margin: "8px 0 12px", color: "#fff", paddingRight: 110 }}>{n.mensaje}</p>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(n.progreso * 100)} aria-label={`Progreso al siguiente nivel ${Math.round(n.progreso * 100)}%`} style={{ position: "relative", height: 12, borderRadius: 999, background: "var(--green-deep)", marginRight: 110, overflow: "hidden" }}>
         <div className="barra-crece" style={{ width: `${Math.max(4, n.progreso * 100)}%`, height: "100%", borderRadius: 999, background: "var(--yellow)" }} />
       </div>
       <p style={{ position: "relative", fontFamily: "var(--sans)", fontSize: 12.5, margin: "7px 0 16px", color: "#fff" }}>
@@ -38,7 +41,10 @@ export default function TarjetaImpacto({ creditos = 0 }) {
           </div>
         ))}
       </div>
-      <p style={{ position: "relative", fontFamily: "var(--sans)", fontSize: 11, margin: "10px 0 0", color: "#fff" }}>*Estimado con factores promedio de emisiones evitadas por material.</p>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginTop: 12 }}>
+        <p style={{ fontFamily: "var(--sans)", fontSize: 11, margin: 0, color: "#fff" }}>*Estimado con factores promedio de emisiones evitadas por material.</p>
+        {canje && <button type="button" onClick={() => navigate("/ciudadano/canje")} className="rk-btn" style={{ "--rk-hover": "#eef7ea", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14.5, color: "var(--green-deep)", background: "#fff", border: "none", borderRadius: 12, padding: "10px 16px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 7 }}><Icon name="star" size={16} stroke="var(--green-deep)" />Canjear mis eco-créditos</button>}
+      </div>
     </div>
   );
 }

@@ -12,7 +12,7 @@ const COL = ["var(--green)", "var(--orange)", "var(--blue)", "var(--pink)", "var
 
 function Tarjeta({ titulo, children, nota }) {
   return (
-    <section style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)", display: "flex", flexDirection: "column", gap: 12 }}>
+    <section style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", display: "flex", flexDirection: "column", gap: 12 }}>
       <h2 style={{ fontFamily: "var(--serif)", fontSize: 21, margin: 0, color: "var(--ink)" }}>{titulo}</h2>
       {children}
       {nota && <p style={{ margin: 0, fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)" }}>{nota}</p>}
@@ -60,7 +60,7 @@ export default function AdminMetricas() {
   const u = m?.uso;
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={() => { logout(); navigate("/login"); }} />
       <main className="screen" style={{ maxWidth: 1160, margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 80px" }}>
         <PageHead eyebrow="Evaluación de usabilidad" title="Métricas de uso" sub="Criterios ISO 9241-11 definidos en la PC2, medidos con la bitácora de eventos y la encuesta SUS." />

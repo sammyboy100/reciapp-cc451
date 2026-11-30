@@ -62,7 +62,7 @@ export default function Login() {
           <Field label="Correo electrónico" name="email" type="email" autoComplete="email" value={email} onChange={(v) => { setEmail(v); if (errors.email) setErrors({ ...errors, email: null }); }} placeholder="tucorreo@ejemplo.com" error={errors.email} />
           <Field label="Contraseña" name="password" type={show ? "text" : "password"} autoComplete="current-password" value={pass} onChange={(v) => { setPass(v); if (errors.pass) setErrors({ ...errors, pass: null }); }} placeholder="••••••••" error={errors.pass} trailing={<EyeToggle show={show} onClick={() => setShow(!show)} />} />
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: -4 }}>
-            <a href="#" onClick={(e) => e.preventDefault()} style={{ fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", textDecoration: "none", fontWeight: 500, whiteSpace: "nowrap" }}>¿Olvidaste tu contraseña?</a>
+            <a href="/recuperar" onClick={(e) => { e.preventDefault(); navigate("/recuperar"); }} style={{ fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", textDecoration: "none", fontWeight: 500, whiteSpace: "nowrap" }}>¿Olvidaste tu contraseña?</a>
           </div>
           <PrimaryButton loading={status === "loading"} full>Iniciar sesión</PrimaryButton>
         </form>

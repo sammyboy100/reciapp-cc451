@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import PanelConfirmacion from "../components/ConfirmacionRecoleccion/PanelConfirmacion";
-import { Icon, PageHead, StatusBadge, Avatar, PrimaryButton, GhostButton } from "../components/ui/Primitivos";
+import { Icon, PageHead, StatusBadge, Avatar, PrimaryButton, GhostButton, PieVecinos } from "../components/ui/Primitivos";
 import { MAT } from "../lib/datos";
 import { listarSolicitudes, confirmarSolicitud } from "../api/solicitudes";
 import { useWebSocket } from "../hooks/useWebSocket";
@@ -20,7 +20,7 @@ const ACTIVOS = ["pendiente", "asignada", "en_camino"];
 function SolicitudCard({ s, onConfirm, onTrack }) {
   const [hover, setHover] = useState(false);
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ background: "var(--cream-card)", border: "1.5px solid " + (hover ? "var(--green-soft)" : "var(--line)"), borderRadius: 20, padding: "18px 20px", boxShadow: hover ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.5)" : "0 2px 0 oklch(0.88 0.03 120)", transition: "border-color .15s, box-shadow .15s" }}>
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ background: "var(--cream-card)", border: "1.5px solid " + (hover ? "var(--green-soft)" : "var(--line)"), borderRadius: 20, padding: "18px 20px", boxShadow: hover ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.5)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", transition: "border-color .15s, box-shadow .15s" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "flex-start", justifyContent: "space-between" }}>
         <div style={{ display: "flex", gap: 14, minWidth: 0, flex: "1 1 auto" }}>
           <div style={{ display: "flex", flexShrink: 0 }}>
@@ -119,7 +119,7 @@ export default function MisSolicitudes() {
     filtro === "todas" ? true : filtro === "activas" ? ACTIVOS.includes(s.estado) : s.estado === filtro);
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={nombre} role="ciudadano" onLogout={handleLogout} />
       <main className="screen" style={{ maxWidth: 920, width: "100%", margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 60px" }}>
         <PageHead eyebrow="Tus recolecciones" title="Mis solicitudes" sub="Sigue el estado de cada recojo en tiempo real."
@@ -157,6 +157,7 @@ export default function MisSolicitudes() {
           </div>
         )}
       </main>
+      <PieVecinos>Cada recojo suma para tu barrio</PieVecinos>
 
       <PanelConfirmacion open={!!conf} solicitud={conf?._raw || conf} onClose={() => setConf(null)} onConfirm={() => confirmar(conf)} />
     </div>

@@ -83,12 +83,15 @@ export default function Register({ tipo = "ciudadano" }) {
             </div>
             {esReciclador && (
               <>
-                <Field label="Zona de cobertura" name="zona" value={f.zona} onChange={(v) => set("zona", v)} placeholder="Ej: Miraflores, Surco, Barranco" error={errors.zona} />
+                <Field label="Zona de cobertura" name="zona" value={f.zona} onChange={(v) => set("zona", v)} placeholder="Ej: Zapallal, Santa Rosa, Cercado" error={errors.zona} />
                 <Field label="Disponibilidad horaria" name="disp" value={f.disp} onChange={(v) => set("disp", v)} placeholder="Ej: mañana, tarde" error={errors.disp} />
               </>
             )}
+            <p style={{ fontFamily: "var(--sans)", fontSize: 13, lineHeight: 1.5, color: "var(--ink-soft)", margin: 0 }}>
+              Al {esReciclador ? "enviar tu solicitud" : "crear tu cuenta"} aceptas los <a href="/privacidad" target="_blank" rel="noreferrer" style={{ color: "var(--green-deep)", fontWeight: 700 }}>términos y la política de privacidad</a>.
+            </p>
             <PrimaryButton loading={status === "loading"} full color={accent} deep={esReciclador ? "oklch(0.6 0.15 50)" : "var(--green-deep)"}>
-              {esReciclador ? "Enviar solicitud" : "Crear cuenta"}{status !== "loading" && <span style={{ fontSize: 18 }}>→</span>}
+              {esReciclador ? "Enviar solicitud" : "Crear cuenta"}
             </PrimaryButton>
           </form>
         )}

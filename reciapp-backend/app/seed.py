@@ -56,6 +56,7 @@ def seed(reset: bool = False) -> None:
     try:
         if db.query(Usuario).count() and not reset:
             print("La base ya tiene datos. Usa --reset para recargar.")
+            seed_pc4(db)
             return
 
         # ── Usuarios ─────────────────────────────────────────────
@@ -161,11 +162,52 @@ def seed(reset: bool = False) -> None:
             db.add(EventoInteraccion(usuario_id=ids[ref], tipo=tipo, datos=datos))
 
         db.commit()
+        seed_pc4(db)
         print(f"Datos simulados cargados: {len(ids)} usuarios, "
               f"{db.query(Solicitud).count()} solicitudes, {db.query(Sala).count()} salas.")
         print(f"Contraseña de todas las cuentas: {cfg['contrasena_comun']}")
     finally:
         db.close()
+
+
+def seed_pc4(db) -> None:
+    """PC4: historial de notificaciones y un canje de ejemplo. Idempotente: también
+    completa bases que ya tenían datos (p. ej. el volumen de Docker de la PC3)."""
+    from app.models.pc4 import Canje, Notificacion
+    from app.services.notificaciones import MAT
+    if db.query(Notificacion).count():
+        return
+    ahora = datetime.now(timezone.utc)
+    for sol in db.query(Solicitud).order_by(Solicitud.id).all():
+        cuando = sol.fecha_actualizacion or sol.fecha_creacion or ahora
+        if sol.estado == "completada":
+            ev = db.query(Evidencia).filter(Evidencia.solicitud_id == sol.id).first()
+            if ev:
+                db.add(Notificacion(usuario_id=sol.ciudadano_id, tipo="eco_creditos_acreditados", leida=True,
+                                    titulo=f"Recibiste {ev.eco_creditos:g} eco-créditos", fecha=cuando,
+                                    cuerpo="Ya puedes canjearlos por recompensas.", enlace="/ciudadano/canje"))
+            if sol.reciclador_id:
+                db.add(Notificacion(usuario_id=sol.reciclador_id, tipo="recoleccion_completada", leida=True,
+                                    titulo="Recojo confirmado", fecha=cuando, enlace="/reciclador/ganancias",
+                                    cuerpo=f"{sol.cantidad_kg:g} kg de {MAT.get(sol.tipo_residuo, sol.tipo_residuo)} en {sol.direccion}."))
+        elif sol.estado == "pendiente_confirmacion":
+            db.add(Notificacion(usuario_id=sol.ciudadano_id, tipo="evidencia_registrada", fecha=cuando,
+                                titulo="Confirma tu recojo", enlace="/ciudadano/solicitudes",
+                                cuerpo="El reciclador registró la foto y el peso. Confírmalo para recibir tus eco-créditos."))
+        elif sol.estado in ("en_camino", "asignada"):
+            db.add(Notificacion(usuario_id=sol.ciudadano_id, tipo="solicitud_en_camino", fecha=cuando,
+                                titulo="Tu reciclador va en camino" if sol.estado == "en_camino" else "Tu solicitud tiene reciclador",
+                                cuerpo="Puedes seguirlo en el mapa en tiempo real.", enlace="/ciudadano/solicitudes"))
+            if sol.reciclador_id:
+                db.add(Notificacion(usuario_id=sol.reciclador_id, tipo="nueva_solicitud", fecha=cuando,
+                                    titulo="Tienes una solicitud asignada", enlace="/reciclador",
+                                    cuerpo=f"{sol.cantidad_kg:g} kg de {MAT.get(sol.tipo_residuo, sol.tipo_residuo)} en {sol.direccion}."))
+    lucia = db.query(Usuario).filter(Usuario.correo == "lucia@reciapp.pe").first()
+    if lucia and not db.query(Canje).filter(Canje.usuario_id == lucia.id).count() and (lucia.eco_creditos or 0) >= 120:
+        lucia.eco_creditos -= 120
+        db.add(Canje(usuario_id=lucia.id, recompensa_id="bolsa-reutilizable", recompensa_nombre="Bolsa reutilizable ReciApp",
+                     creditos=120, codigo="RC-7A3F-0C21", estado="usado", fecha=ahora - timedelta(days=9)))
+    db.commit()
 
 
 if __name__ == "__main__":

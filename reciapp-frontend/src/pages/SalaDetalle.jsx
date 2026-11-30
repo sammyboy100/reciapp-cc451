@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { Icon, Avatar, Starburst } from "../components/ui/Primitivos";
+import { Icon, Avatar } from "../components/ui/Primitivos";
+import ReciMascota from "../components/Reci/ReciMascota";
 import { useAuth } from "../context/AuthContext";
 import { useFeedback } from "../context/FeedbackContext";
 import { useWebSocket } from "../hooks/useWebSocket";
@@ -42,13 +43,13 @@ function Mensaje({ m, mio, uid, onReaccion }) {
       {!mio && !logro && <span style={{ fontFamily: "var(--sans)", fontSize: 12, fontWeight: 700, color: "var(--ink-soft)", marginLeft: 8 }}>{m.autor?.split(" ")[0]}</span>}
       <div onDoubleClick={() => !m.pendiente && onReaccion(m, "💚")} onClick={() => !m.pendiente && setAbrirReac((v) => !v)} style={{
         position: "relative", cursor: "pointer",
-        background: logro ? "color-mix(in oklch, var(--yellow) 26%, var(--cream-card))" : mio ? "var(--green)" : "var(--cream-card)",
-        color: mio && !logro ? "#fff" : "var(--ink)", border: logro ? "1.5px solid var(--yellow)" : mio ? "none" : "1.5px solid var(--line)",
+        background: logro ? "var(--green-tint)" : mio ? "var(--green)" : "var(--cream-card)",
+        color: mio && !logro ? "#fff" : "var(--ink)", border: logro ? "1px solid #cfe6c6" : mio ? "none" : "1.5px solid var(--line)",
         borderRadius: logro ? 16 : mio ? "18px 18px 4px 18px" : "18px 18px 18px 4px", padding: logro ? "12px 14px" : "9px 14px",
         fontFamily: "var(--sans)", fontSize: 15, lineHeight: 1.45, display: "flex", alignItems: "center", gap: 10,
-        boxShadow: mio && !logro ? "0 3px 0 var(--green-deep)" : "0 2px 0 oklch(0.88 0.03 120)",
+        boxShadow: mio && !logro ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
       }}>
-        {logro && <span style={{ flexShrink: 0 }}><Starburst points={14} color="var(--orange)" size={30} inner={0.55} /></span>}
+        {logro && <ReciMascota estado="celebrando" size={34} />}
         {m.tipo === "voz" && <span aria-label="dictado">🎙️</span>}
         <span style={{ fontWeight: logro ? 700 : 400 }}>{m.contenido}</span>
         {m.pendiente && <span title="Pendiente de envío" style={{ fontSize: 12, opacity: 0.85 }}>⏳</span>}
@@ -162,12 +163,12 @@ export default function SalaDetalle() {
     } catch { /* cancelado */ }
   };
 
-  if (!sala) return <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}><Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={logout} /></div>;
+  if (!sala) return <div className="rk-pagina" style={{ minHeight: "100vh" }}><Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={logout} /></div>;
   const t = TIPOS_SALA[sala.tipo] || TIPOS_SALA.barrio;
   const yo = sala.miembros.find((m) => m.usuario_id === user?.id);
 
   return (
-    <div className="paper-tex" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+    <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={user?.nombre?.split(" ")[0]} role={user?.rol} onLogout={() => { logout(); navigate("/login"); }} />
       <main className="screen" style={{ maxWidth: 1120, margin: "0 auto", padding: "22px clamp(16px, 4vw, 36px) 120px" }}>
         <button type="button" onClick={() => navigate("/salas")} style={{ display: "inline-flex", alignItems: "center", gap: 6, border: "none", background: "none", cursor: "pointer", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "var(--ink-soft)", padding: "6px 0", marginBottom: 10 }}>
@@ -175,8 +176,8 @@ export default function SalaDetalle() {
         </button>
 
         {/* cabecera con meta */}
-        <section style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 26, boxShadow: "0 6px 0 var(--green-deep)", padding: "22px 24px", display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
-          <img src="/bolsas.png" alt="" style={{ position: "absolute", right: -50, bottom: -60, width: 220, opacity: 0.4, pointerEvents: "none" }} />
+        <section style={{ position: "relative", overflow: "hidden", background: "var(--green)", borderRadius: 26, boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", padding: "22px 24px", display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
+          
           <Anillo p={sala.progreso} />
           <div style={{ position: "relative", flex: "1 1 280px", minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -196,7 +197,7 @@ export default function SalaDetalle() {
 
         <div className="sala-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)", gap: 18, marginTop: 20 }}>
           {/* chat */}
-          <section aria-label="Chat de la sala" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, display: "flex", flexDirection: "column", height: "min(620px, 72vh)", overflow: "hidden", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+          <section aria-label="Chat de la sala" style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, display: "flex", flexDirection: "column", height: "min(620px, 72vh)", overflow: "hidden", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
             <header style={{ padding: "14px 18px", borderBottom: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <h2 style={{ fontFamily: "var(--serif)", fontSize: 21, margin: 0, color: "var(--ink)" }}>Conversación</h2>
               <span style={{ fontFamily: "var(--sans)", fontSize: 12, color: "var(--ink-soft)" }}>Toca un mensaje para reaccionar</span>
@@ -210,7 +211,7 @@ export default function SalaDetalle() {
               <form onSubmit={(e) => { e.preventDefault(); mandar(texto); }} style={{ display: "flex", gap: 9, padding: 12, borderTop: "1px solid var(--line)" }}>
                 {voz.soportaSTT && perfil.preferencias?.voz_activada !== false && (
                   <button type="button" onClick={dictar} aria-label={voz.escuchando ? "Detener dictado" : "Dictar mensaje"} className={voz.escuchando ? "mic-on" : ""}
-                    style={{ width: 48, height: 48, borderRadius: "50%", border: "none", flexShrink: 0, cursor: "pointer", display: "grid", placeItems: "center", background: voz.escuchando ? "var(--pink)" : "var(--green)", boxShadow: "0 3px 0 var(--green-deep)" }}>
+                    style={{ width: 48, height: 48, borderRadius: "50%", border: "none", flexShrink: 0, cursor: "pointer", display: "grid", placeItems: "center", background: voz.escuchando ? "var(--pink)" : "var(--green)", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)" }}>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></svg>
                   </button>
                 )}
@@ -236,7 +237,7 @@ export default function SalaDetalle() {
                 </div>
               </div>
             )}
-            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "16px 18px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+            <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 22, padding: "16px 18px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
               <h2 style={{ fontFamily: "var(--serif)", fontSize: 21, margin: "0 0 12px", color: "var(--ink)" }}>Ranking</h2>
               <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                 {sala.miembros.map((m, i) => (

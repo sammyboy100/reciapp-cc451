@@ -1,7 +1,7 @@
 import React from "react";
 import { Icon } from "../ui/Primitivos";
 
-const stepperBtn = { width: 56, height: 56, borderRadius: 18, border: "1.5px solid var(--line)", background: "var(--cream-card)", display: "grid", placeItems: "center", cursor: "pointer", boxShadow: "0 3px 0 oklch(0.88 0.03 120)" };
+const stepperBtn = { width: 56, height: 56, borderRadius: 18, border: "1.5px solid var(--line)", background: "var(--cream-card)", display: "grid", placeItems: "center", cursor: "pointer", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" };
 
 export default function Paso2Cantidad({ data, set }) {
   const kg = data.kg;

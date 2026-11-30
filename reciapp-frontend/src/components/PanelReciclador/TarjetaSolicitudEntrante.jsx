@@ -7,7 +7,7 @@ export default function TarjetaSolicitudEntrante({ s, onAceptar, onRechazar }) {
   const [estado, setEstado] = useState("idle");
 
   return (
-    <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 2px 0 oklch(0.88 0.03 120)" }}>
+    <div style={{ background: "var(--cream-card)", border: "1.5px solid var(--line)", borderRadius: 20, padding: "18px 20px", boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
         <div style={{ display: "flex", gap: 12, minWidth: 0 }}>
           <Avatar name={s.ciudadano} size={42} bg="var(--green-soft)" />
@@ -39,10 +39,10 @@ export default function TarjetaSolicitudEntrante({ s, onAceptar, onRechazar }) {
       ) : (
         <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
           <button type="button" onClick={() => { setEstado("resuelta"); onAceptar && onAceptar(s); }}
-            style={{ flex: 1, fontFamily: "var(--serif)", fontSize: 17, color: "#fff", background: "var(--green)", border: "none", borderRadius: 999, padding: 12, cursor: "pointer", boxShadow: "0 4px 0 var(--green-deep)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-            onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 2px 0 var(--green-deep)"; }}
-            onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 0 var(--green-deep)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 0 var(--green-deep)"; }}>
+            style={{ flex: 1, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, color: "#fff", background: "var(--green)", border: "none", borderRadius: 14, padding: 12, cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
+            onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}>
             <Icon name="check" size={19} stroke="#fff" />Aceptar
           </button>
           <button type="button" onClick={() => { setEstado("resuelta"); onRechazar && onRechazar(s); }}

@@ -224,10 +224,10 @@ export default function AsistenteReci() {
     <>
       {!abierto && (
         <button type="button" className="reci-fab" onClick={() => setAbierto(true)} aria-label="Hablar con Reci, tu asistente de voz"
-          style={{ position: "fixed", right: "max(16px, env(safe-area-inset-right))", bottom: "max(18px, env(safe-area-inset-bottom))", zIndex: 90, display: "flex", alignItems: "center", gap: 10, background: "var(--cream-card)", border: "2px solid var(--green)", borderRadius: 999, padding: "6px 18px 6px 6px", cursor: "pointer", boxShadow: "0 5px 0 var(--green-deep), 0 18px 30px -14px oklch(0.3 0.06 140 / 0.5)" }}>
-          <ReciMascota estado={der.emocion_actual === "frustracion" ? "empatico" : "feliz"} size={50} />
+          style={{ position: "fixed", right: "max(16px, env(safe-area-inset-right))", bottom: "max(18px, env(safe-area-inset-bottom))", zIndex: 90, display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,.92)", backdropFilter: "blur(10px)", border: "1px solid rgba(34,48,31,.1)", borderRadius: 999, padding: "6px 18px 6px 6px", cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55), 0 18px 30px -14px oklch(0.3 0.06 140 / 0.5)" }}>
+          <span style={{ width: 50, height: 50, borderRadius: "50%", background: "var(--green-tint)", display: "grid", placeItems: "center", overflow: "hidden" }}><ReciMascota estado={der.emocion_actual === "frustracion" ? "empatico" : "feliz"} size={48} style={{ marginTop: 8 }} /></span>
           <span className="reci-fab-label" style={{ textAlign: "left", lineHeight: 1.1 }}>
-            <span style={{ display: "block", fontFamily: "var(--serif)", fontSize: 18, color: "var(--ink)" }}>Habla con Reci</span>
+            <span style={{ display: "block", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15.5, color: "var(--ink)" }}>Habla con Reci</span>
             <span style={{ display: "block", fontFamily: "var(--sans)", fontSize: 12, color: "var(--ink-soft)", fontWeight: 600 }}>{vozActiva && voz.soportaSTT ? "Toca y dicta 🎙️" : "Escríbele ✍️"}</span>
           </span>
         </button>
@@ -238,17 +238,16 @@ export default function AsistenteReci() {
           <section role="dialog" aria-label="Asistente Reci" onClick={(e) => e.stopPropagation()} className="sheet-anim reci-sheet"
             style={{ width: "min(440px, 100%)", height: "min(720px, 100dvh)", display: "flex", flexDirection: "column", background: "var(--cream-card)", borderRadius: "26px 26px 0 0", boxShadow: "0 -10px 50px -10px oklch(0.2 0.04 130 / 0.4)", overflow: "hidden", marginRight: "clamp(0px, 2vw, 24px)" }}>
             {/* cabecera */}
-            <header style={{ position: "relative", overflow: "hidden", background: "var(--green)", padding: "16px 18px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-              <img src="/bolsas.png" alt="" style={{ position: "absolute", right: -40, top: -30, width: 150, opacity: 0.35, pointerEvents: "none" }} />
-              <ReciMascota estado={expresion} size={64} nivel={voz.nivel} />
+            <header style={{ position: "relative", overflow: "hidden", background: "linear-gradient(180deg, #e9f4e4, #f6f8f1)", borderBottom: "1px solid var(--line)", padding: "14px 18px 12px", display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ width: 68, height: 68, borderRadius: "50%", background: "#fff", boxShadow: "0 0 0 5px rgba(255,255,255,.7), 0 0 0 7px rgba(51,134,44,.2)", display: "grid", placeItems: "center", overflow: "hidden", flexShrink: 0 }}><ReciMascota estado={expresion} size={60} nivel={voz.nivel} style={{ marginTop: 10 }} /></span>
               <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-                <h2 style={{ fontFamily: "var(--serif)", fontSize: 26, color: "#fff", margin: 0, lineHeight: 1 }}>Reci</h2>
+                <h2 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 28, color: "var(--ink)", margin: 0, lineHeight: 1 }}>Reci</h2>
                 <div style={{ display: "flex", gap: 6, marginTop: 7, flexWrap: "wrap" }}>
-                  <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11, letterSpacing: 0.5, textTransform: "uppercase", color: "var(--green-deep)", background: "var(--cream)", borderRadius: 999, padding: "3px 9px" }}>Tono · {TONO_LABEL[tono] || tono}</span>
+                  <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11, letterSpacing: 0.5, textTransform: "uppercase", color: "var(--green-deep)", background: "#fff", border: "1px solid #cfe6c6", borderRadius: 999, padding: "3px 9px" }}>Tono · {TONO_LABEL[tono] || tono}</span>
                   {proveedor && <span title="Proveedor de lenguaje activo (capa de abstracción LLM)" style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11, color: "#fff", background: "var(--green-deep)", borderRadius: 999, padding: "3px 9px" }}>LLM · {proveedor}</span>}
                 </div>
               </div>
-              <button type="button" onClick={() => { voz.callar(); setAbierto(false); }} aria-label="Cerrar asistente" style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", border: "none", background: "var(--green-deep)", cursor: "pointer", display: "grid", placeItems: "center" }}><Icon name="x" size={20} stroke="#fff" /></button>
+              <button type="button" onClick={() => { voz.callar(); setAbierto(false); }} aria-label="Cerrar asistente" style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", border: "none", background: "#fff", boxShadow: "inset 0 0 0 1px rgba(34,48,31,.12)", cursor: "pointer", display: "grid", placeItems: "center" }}><Icon name="x" size={20} stroke="var(--ink)" /></button>
             </header>
 
             {/* conversación */}
@@ -256,9 +255,9 @@ export default function AsistenteReci() {
               {msgs.map((m, i) => (
                 <div key={i} className="msg-in" style={{ alignSelf: m.rol === "user" ? "flex-end" : "flex-start", maxWidth: "88%" }}>
                   <div style={{
-                    background: m.rol === "user" ? "var(--green)" : "var(--cream)", color: m.rol === "user" ? "#fff" : "var(--ink)",
-                    border: m.rol === "user" ? "none" : "1.5px solid var(--line)", borderRadius: m.rol === "user" ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
-                    padding: "10px 14px", fontFamily: "var(--sans)", fontSize: 15, lineHeight: 1.45, boxShadow: m.rol === "user" ? "0 3px 0 var(--green-deep)" : "0 2px 0 oklch(0.88 0.03 120)",
+                    background: m.rol === "user" ? "var(--green)" : "#f2f6ee", color: m.rol === "user" ? "#fff" : "var(--ink)",
+                    border: m.rol === "user" ? "none" : "1px solid var(--line)", borderRadius: m.rol === "user" ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
+                    padding: "10px 14px", fontFamily: "var(--sans)", fontSize: 15, lineHeight: 1.45, boxShadow: m.rol === "user" ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)",
                   }}>
                     {m.canal === "voz" && <span aria-label="dictado" style={{ marginRight: 6 }}>🎙️</span>}
                     {m.texto}

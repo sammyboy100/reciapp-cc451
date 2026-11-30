@@ -17,6 +17,7 @@ import { useVoz } from "../../hooks/useVoz";
 import { useConfetti } from "../ui/useConfetti";
 import { chatAsistente } from "../../api/asistente";
 import { enviarOEncolar } from "../../lib/colaOffline";
+import { getMe } from "../../api/users";
 import { MAT, FRANJAS } from "../../lib/datos";
 
 const TONO_LABEL = { amigable: "Amigable", empatico: "Empático", celebratorio: "Festivo", directo: "Directo", calido: "Cálido", formal: "Formal" };
@@ -25,7 +26,7 @@ const DIA_LABEL = (d) => (d === 0 ? "Hoy" : d === 1 ? "Mañana" : d === 2 ? "Pas
 function saludoInicial(nombre, derivado, rol) {
   if (derivado?.emocion_actual === "frustracion")
     return `Hola, ${nombre}. Noté que algo no salió bien hace un rato. Dime con tus palabras qué necesitas y lo hacemos juntos.`;
-  if (rol === "reciclador") return `¡Hola, ${nombre}! Pregúntame qué solicitudes hay disponibles o ajusta cómo te hablo.`;
+  if (rol === "reciclador") return `¡Hola, ${nombre}! Puedo mostrarte tus pedidos y aceptarlos por ti. Prueba: «¿qué pedidos tengo?» o «acepta el primero».`;
   const mat = derivado?.material_frecuente ? MAT[derivado.material_frecuente]?.label.toLowerCase() : null;
   return mat
     ? `¡Hola, ${nombre}! ¿Reciclamos ${mat} otra vez? Dime, por ejemplo: «3 kilos de ${mat} mañana».`
@@ -64,6 +65,58 @@ function TarjetaBorrador({ b, auto = [], onConfirmar, onEditar, cargando }) {
   );
 }
 
+// Pedidos que Reci muestra en el chat, con botones que le dan la orden a Reci
+const COLOR_ESTADO = { pendiente: "var(--yellow)", asignada: "var(--blue)", en_camino: "var(--green-deep)", pendiente_confirmacion: "var(--orange)", completada: "var(--green)", cancelada: "var(--pink)" };
+function ListaPedidos({ items, rol, onOrden, deshabilitado, conBotones = true }) {
+  return (
+    <div className="pop" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+      {items.map((s, k) => {
+        // Solo la lista más reciente tiene botones: las anteriores pueden estar desactualizadas
+        const botones = !conBotones ? [] : rol === "reciclador"
+          ? (s.estado === "pendiente" ? [["Tomar", `toma el pedido #${s.id}`, true]]
+            : s.estado === "asignada" ? [["Aceptar", `acepta el pedido #${s.id}`, true], ["Rechazar", `rechaza el pedido #${s.id}`, false]] : [])
+          : (s.estado === "pendiente_confirmacion" ? [["Ya me recogieron", `ya me recogieron el pedido #${s.id}`, true]]
+            : ["pendiente", "asignada"].includes(s.estado) ? [["Cancelar", `cancela el pedido #${s.id}`, false]] : []);
+        return (
+          <div key={s.id} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 16, padding: "11px 12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+              <span style={{ width: 30, height: 30, borderRadius: 9, background: MAT[s.tipo_residuo]?.color || "var(--green)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                <Icon name={MAT[s.tipo_residuo]?.icon || "recycle"} size={15} stroke="#fff" />
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "var(--ink)" }}>
+                  <span style={{ color: "var(--ink-soft)", fontWeight: 600 }}>{k + 1}. #{s.id} · </span>{s.cantidad_kg} kg de {(MAT[s.tipo_residuo]?.label || s.tipo_residuo).toLowerCase()}
+                </div>
+                <div style={{ fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.cuando} · {s.direccion}</div>
+              </div>
+              <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11, color: "#fff", background: COLOR_ESTADO[s.estado] || "var(--ink-soft)", borderRadius: 999, padding: "3px 8px", whiteSpace: "nowrap" }}>{s.estado_texto}</span>
+            </div>
+            {botones.length > 0 && (
+              <div style={{ display: "flex", gap: 7, marginTop: 9 }}>
+                {botones.map(([label, orden, principal]) => (
+                  <button key={label} type="button" disabled={deshabilitado} onClick={() => onOrden(orden)} style={{
+                    flex: 1, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13.5, borderRadius: 11, padding: "8px 10px", cursor: deshabilitado ? "default" : "pointer",
+                    border: principal ? "none" : "1px solid var(--line)", background: principal ? "var(--green)" : "#fff", color: principal ? "#fff" : "var(--ink)",
+                  }}>{label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TarjetaCodigo({ canje }) {
+  return (
+    <div className="pop" style={{ marginTop: 8, background: "var(--green-tint)", border: "1px solid #cfe6c6", borderRadius: 16, padding: "12px 14px", textAlign: "center" }}>
+      <div style={{ fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)", fontWeight: 600 }}>{canje.recompensa}</div>
+      <div style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, fontSize: 22, letterSpacing: 2, color: "var(--green-deep)", marginTop: 2 }}>{canje.codigo}</div>
+    </div>
+  );
+}
+
 function TarjetaImpacto({ imp }) {
   return (
     <div className="pop" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 8 }}>
@@ -78,7 +131,7 @@ function TarjetaImpacto({ imp }) {
 }
 
 export default function AsistenteReci() {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
   const { perfil, refrescar, registrar } = usePerfil();
   const { avisar } = useFeedback();
   const { burst } = useConfetti();
@@ -98,6 +151,7 @@ export default function AsistenteReci() {
   const [celebrar, setCelebrar] = useState(false);
   const [creando, setCreando] = useState(false);
   const [modal, setModal] = useState(null);           // datos iniciales para NuevaSolicitudModal
+  const [memoria, setMemoria] = useState({});         // lo que Reci recuerda entre turnos: última lista, foco, orden por confirmar
   const inicioRef = useRef(null);
   const listaRef = useRef(null);
   const nombre = user?.nombre?.split(" ")[0] || "vecino";
@@ -111,8 +165,8 @@ export default function AsistenteReci() {
     setMsgs([{ rol: "assistant", texto: saludo }]);
     setTono(der.tono_asistente || "amigable");
     setSugerencias(user?.rol === "reciclador"
-      ? ["¿Qué solicitudes hay?", "Mis salas", "Habla más lento"]
-      : ["Reciclar plástico mañana", "¿Dónde está mi reciclador?", "¿Cuál es mi impacto?", "Letra más grande"]);
+      ? ["¿Qué pedidos tengo?", "¿Hay pedidos nuevos?", "¿Cuánto he ganado?"]
+      : ["Reciclar plástico mañana", "Mis solicitudes", "¿Cuántos créditos tengo?", "¿Dónde está mi reciclador?"]);
     if (pref.lectura_automatica) voz.hablar(saludo);
   }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -169,8 +223,14 @@ export default function AsistenteReci() {
       crearDesdeBorrador(a.borrador, canal);
     } else if (a.tipo === "cancelar_borrador") {
       setBorrador(null);
+    } else if (a.tipo === "solicitud_actualizada" || a.tipo === "canje_hecho") {
+      // Reci ejecutó una orden: las pantallas abiertas recargan sus listas
+      window.dispatchEvent(new CustomEvent("reci:solicitudes", { detail: a.solicitud || null }));
+      window.dispatchEvent(new Event("reci:notificaciones"));
+      if (a.celebrar) { setCelebrar(true); burst(); setTimeout(() => setCelebrar(false), 3200); }
+      if (a.refrescar_usuario) getMe().then(login).catch(() => {});
     }
-  }, [avisar, crearDesdeBorrador, navigate, refrescar]);
+  }, [avisar, burst, crearDesdeBorrador, login, navigate, refrescar]);
 
   const enviar = useCallback(async (mensaje, canal = "texto") => {
     const limpio = (mensaje || "").trim();
@@ -180,7 +240,8 @@ export default function AsistenteReci() {
     setTexto("");
     setPensando(true);
     try {
-      const r = await chatAsistente({ mensaje: limpio, canal, historial, borrador });
+      const r = await chatAsistente({ mensaje: limpio, canal, historial, borrador, contexto: memoria });
+      setMemoria(r.contexto || {});
       setTono(r.tono);
       setProveedor(r.proveedor + (r.uso_respaldo ? " (respaldo)" : ""));
       setSugerencias(r.sugerencias || []);
@@ -195,7 +256,7 @@ export default function AsistenteReci() {
     } finally {
       setPensando(false);
     }
-  }, [borrador, ejecutarAccion, msgs, pref.lectura_automatica, refrescar, registrar, voz]);
+  }, [borrador, ejecutarAccion, memoria, msgs, pref.lectura_automatica, refrescar, registrar, voz]);
 
   const dictar = async () => {
     if (voz.escuchando) { voz.detener(); return; }
@@ -270,6 +331,21 @@ export default function AsistenteReci() {
                       onConfirmar={() => crearDesdeBorrador(borrador, "voz")} onEditar={() => setModal({ b: borrador, paso: 0 })} />
                   )}
                   {m.accion?.tipo === "mostrar_impacto" && <TarjetaImpacto imp={m.accion.impacto} />}
+                  {m.accion?.tipo === "lista_solicitudes" && m.accion.items?.length > 0 && (
+                    <ListaPedidos items={m.accion.items} rol={m.accion.rol} deshabilitado={pensando} conBotones={i === msgs.length - 1} onOrden={(o) => enviar(o, "texto")} />
+                  )}
+                  {m.accion?.tipo === "canje_hecho" && <TarjetaCodigo canje={m.accion.canje} />}
+                  {m.accion?.tipo === "pedir_confirmacion" && i === msgs.length - 1 && !pensando && (
+                    <div className="pop" style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                      <PrimaryButton type="button" size="sm" onClick={() => enviar("Sí", "texto")}>Sí, hazlo</PrimaryButton>
+                      <GhostButton onClick={() => enviar("No", "texto")}>No</GhostButton>
+                    </div>
+                  )}
+                  {m.accion?.ruta && ["solicitud_actualizada", "ganancias", "ninguna"].includes(m.accion.tipo) && (
+                    <button type="button" onClick={() => { navigate(m.accion.ruta); setAbierto(false); }} style={{ marginTop: 6, border: "none", background: "transparent", color: "var(--green-deep)", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13.5, cursor: "pointer", padding: "2px 4px" }}>
+                      {m.accion.ruta === "/reciclador" ? "Ver la ruta" : m.accion.ruta === "/reciclador/ganancias" ? "Ver el detalle" : m.accion.ruta === "/ciudadano/canje" ? "Ver recompensas" : "Abrir"} →
+                    </button>
+                  )}
                 </div>
               ))}
               {pensando && (

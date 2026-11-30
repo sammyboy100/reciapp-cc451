@@ -26,6 +26,7 @@ def client():
     from app.main import app
     with TestClient(app) as c:
         yield c
+    engine.dispose()  # suelta la base para los módulos de prueba que la recrean
 
 
 def _login(c, correo, clave="Reciapp2026!"):

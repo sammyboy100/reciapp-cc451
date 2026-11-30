@@ -2,15 +2,23 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.v1.dependencies import get_current_user, require_role
-from app.crud import crud_evidencia, crud_perfil, crud_solicitud, crud_user
+from app.crud import crud_perfil, crud_solicitud, crud_user
 from app.db.session import get_db
 from app.models.user import Usuario
 from app.schemas.solicitud import SolicitudCreate, SolicitudOut
-from app.services import salas as salas_svc
+from app.services import operaciones as ops
 from app.services.asignacion import programar_asignacion_fallback, trigger_asignacion
 from app.websockets.manager import manager
 
 router = APIRouter()
+
+
+def _ejecutar(fn, *args):
+    """Traduce los errores de negocio de app.services.operaciones a HTTP."""
+    try:
+        return fn(*args)
+    except ops.OperacionError as e:
+        raise HTTPException(status_code=e.status, detail=e.detalle)
 
 
 @router.post(
@@ -88,26 +96,7 @@ def tomar_solicitud(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(require_role("reciclador")),
 ):
-    solicitud = crud_solicitud.tomar(db, solicitud_id, current_user.id)
-    if not solicitud:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="La solicitud ya no está disponible — alguien más la tomó primero",
-        )
-
-    for r in crud_user.get_recicladores_activos(db):
-        if r.id != current_user.id:
-            manager.notify_from_thread(r.id, {"tipo": "solicitud_no_disponible", "solicitud_id": solicitud.id})
-
-    manager.notify_from_thread(
-        solicitud.ciudadano_id,
-        {
-            "tipo": "solicitud_en_camino",
-            "solicitud_id": solicitud.id,
-            "reciclador_id": solicitud.reciclador_id,
-        },
-    )
-    return solicitud
+    return _ejecutar(ops.tomar, db, solicitud_id, current_user)
 
 
 @router.get(
@@ -144,28 +133,7 @@ def aceptar_solicitud(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(require_role("reciclador")),
 ):
-    solicitud = crud_solicitud.get_by_id(db, solicitud_id)
-    if not solicitud:
-        raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-    if solicitud.reciclador_id != current_user.id:
-        raise HTTPException(status_code=403, detail="No eres el reciclador asignado a esta solicitud")
-    if solicitud.estado != "asignada":
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"La solicitud está en estado '{solicitud.estado}', no puede aceptarse",
-        )
-
-    solicitud = crud_solicitud.marcar_estado(db, solicitud, "en_camino")
-
-    manager.notify_from_thread(
-        solicitud.ciudadano_id,
-        {
-            "tipo": "solicitud_en_camino",
-            "solicitud_id": solicitud.id,
-            "reciclador_id": solicitud.reciclador_id,
-        },
-    )
-    return solicitud
+    return _ejecutar(ops.aceptar, db, solicitud_id, current_user)
 
 
 @router.put(
@@ -179,30 +147,10 @@ def rechazar_solicitud(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(require_role("reciclador")),
 ):
-    solicitud = crud_solicitud.get_by_id(db, solicitud_id)
-    if not solicitud:
-        raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-    if solicitud.reciclador_id != current_user.id:
-        raise HTTPException(status_code=403, detail="No eres el reciclador asignado a esta solicitud")
-    if solicitud.estado != "asignada":
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"La solicitud está en estado '{solicitud.estado}', no puede rechazarse",
-        )
-
-    reciclador_rechazado_id = current_user.id
-    solicitud = crud_solicitud.resetear_asignacion(db, solicitud)
-
-    manager.notify_from_thread(
-        solicitud.ciudadano_id,
-        {
-            "tipo": "solicitud_reasignando",
-            "solicitud_id": solicitud.id,
-        },
-    )
-
-    background_tasks.add_task(trigger_asignacion, solicitud_id, 1, {reciclador_rechazado_id})
-    return solicitud
+    # trigger_asignacion se resuelve aquí (no en ops) para poder simularlo en las pruebas
+    def en_segundo_plano(_fn, *args):
+        background_tasks.add_task(trigger_asignacion, *args)
+    return _ejecutar(ops.rechazar, db, solicitud_id, current_user, en_segundo_plano)
 
 
 @router.put(
@@ -215,44 +163,17 @@ def confirmar_recoleccion(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(require_role("ciudadano")),
 ):
-    solicitud = crud_solicitud.get_by_id(db, solicitud_id)
-    if not solicitud:
-        raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-    if solicitud.ciudadano_id != current_user.id:
-        raise HTTPException(status_code=403, detail="No eres el ciudadano de esta solicitud")
-    if solicitud.estado != "pendiente_confirmacion":
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"La solicitud está en estado '{solicitud.estado}', no puede confirmarse",
-        )
+    return _ejecutar(ops.confirmar_entrega, db, solicitud_id, current_user)[0]
 
-    evidencias = crud_evidencia.get_by_solicitud(db, solicitud_id)
-    if not evidencias:
-        raise HTTPException(status_code=400, detail="No hay evidencia registrada para confirmar")
 
-    total_eco_creditos = sum(e.eco_creditos for e in evidencias)
-
-    ciudadano = crud_user.sumar_eco_creditos(db, current_user.id, total_eco_creditos)
-    solicitud = crud_solicitud.marcar_estado(db, solicitud, "completada")
-
-    manager.notify_from_thread(
-        solicitud.ciudadano_id,
-        {
-            "tipo": "eco_creditos_acreditados",
-            "solicitud_id": solicitud.id,
-            "eco_creditos": total_eco_creditos,
-            "wallet_total": ciudadano.eco_creditos if ciudadano else total_eco_creditos,
-        },
-    )
-    # Colaboración: el aporte se refleja en las salas del ciudadano
-    salas_svc.registrar_aporte(db, solicitud)
-
-    manager.notify_from_thread(
-        solicitud.reciclador_id,
-        {
-            "tipo": "recoleccion_completada",
-            "solicitud_id": solicitud.id,
-        },
-    )
-
-    return solicitud
+@router.put(
+    "/{solicitud_id}/cancelar",
+    response_model=SolicitudOut,
+    summary="Ciudadano cancela una solicitud que aún no sale (pendiente o asignada)",
+)
+def cancelar_solicitud(
+    solicitud_id: int,
+    db: Session = Depends(get_db),
+    current_user: Usuario = Depends(require_role("ciudadano")),
+):
+    return _ejecutar(ops.cancelar, db, solicitud_id, current_user)

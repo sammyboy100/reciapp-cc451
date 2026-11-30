@@ -43,6 +43,25 @@ Código: `app/services/notificaciones.py`, `app/websockets/manager.py`, `src/pag
 
 Código: `pc4.py` (resumen, reporte, reporte_csv), `src/pages/AdminHome.jsx`. Prueba: `test_resumen_y_reporte_admin`.
 
+## HU-29 · Pedirle a Reci que haga las cosas por mí
+**Como** reciclador (Juan), **quiero** decirle a Reci «¿qué pedidos tengo?» o «acepta el primero», **para** trabajar con las manos ocupadas sin buscar botones. **Como** vecina (Lucía), **quiero** decirle «ya me recogieron», «cancela mi solicitud» o «canjea el boleto del sorteo», **para** resolverlo sin salir del chat. *(Must · RF-36)*
+
+- **CA1.** Dado que pido mis pedidos, cuando Reci responde, entonces me los lee y los muestra como tarjetas con botones (Tomar, Aceptar, Rechazar, Cancelar, Ya me recogieron).
+- **CA2.** Dado que digo «acepta ese», «el primero», «el #14» o «el de cartón», cuando Reci ejecuta la orden, entonces usa el pedido correcto; si hay duda, pregunta cuál y **nunca adivina otro material**.
+- **CA3.** Dado que la orden gasta créditos o cancela un recojo, cuando la pido, entonces Reci pide confirmación y solo la ejecuta si digo «sí».
+- **CA4.** Dado que Reci ejecutó una orden, cuando vuelvo a la pantalla, entonces la lista ya está actualizada y el otro actor recibe el aviso.
+
+Código: `app/services/asistente_ordenes.py`, `app/services/operaciones.py` (las mismas reglas que los botones), `app/llm/nlu.py` (intenciones y referencias), `src/components/Reci/AsistenteReci.jsx`. Pruebas: `tests/test_asistente_ordenes.py` (20).
+
+## HU-30 · Aprender la app con Recci
+**Como** vecino nuevo, **quiero** que Recci me lleve a cada botón importante y me lo muestre, **para** aprender usando la app de verdad y no leyendo un manual. *(Should · RF-37)*
+
+- **CA1.** Dado que entro por primera vez, cuando empieza el tutorial, entonces Recci camina hasta cada botón, lo señala y lo ilumina.
+- **CA2.** Dado que toco el botón iluminado (por ejemplo «Nueva solicitud»), cuando lo toco, entonces se abre de verdad y el tutorial termina.
+- **CA3.** Dado que tengo activado «reducir movimiento», cuando veo el tutorial, entonces Recci aparece en su sitio sin caminar.
+
+Código: `src/components/Tutorial/TutorialRecci.jsx` y las marcas `data-tour` en cada página.
+
 ## Complementos (sin historia propia)
 - **Recuperar contraseña** (`/recuperar`): completa HU-01. Prueba `test_recuperar_y_restablecer`.
 - **Tutorial de primer uso con Recci**: apoya HU-05 y HU-10 (aprendizaje de la app).

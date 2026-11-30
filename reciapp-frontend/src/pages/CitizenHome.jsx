@@ -94,7 +94,7 @@ export default function CitizenHome() {
         <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 18, marginTop: 22 }}>
           <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "var(--sombra)", border: "1px solid var(--line)" }}>
             <MapaPlaceholder height={300} label="Recicladores cerca de ti · Puente Piedra" radius={0} />
-            <button type="button" onClick={() => abrirModal()} style={{ position: "absolute", left: 18, bottom: 18, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 16, color: "#fff", background: "var(--green)", border: "none", borderRadius: 14, padding: "15px 24px", cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", display: "inline-flex", alignItems: "center", gap: 10 }}
+            <button type="button" data-tour="nueva-solicitud" onClick={() => abrirModal()} style={{ position: "absolute", left: 18, bottom: 18, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 16, color: "#fff", background: "var(--green)", border: "none", borderRadius: 14, padding: "15px 24px", cursor: "pointer", boxShadow: "0 10px 22px -12px rgba(51,134,44,.55)", display: "inline-flex", alignItems: "center", gap: 10 }}
               onMouseDown={(e) => { e.currentTarget.style.transform = "translateY(2px)"; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
               onMouseUp={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 10px 22px -12px rgba(51,134,44,.55)"; }}>

@@ -20,7 +20,7 @@ function Campana({ onClick }) {
   }, [location.pathname]);
   const activa = location.pathname === "/notificaciones";
   return (
-    <button type="button" onClick={onClick} aria-label={n ? `Notificaciones, ${n} sin leer` : "Notificaciones"} aria-current={activa ? "page" : undefined}
+    <button type="button" data-tour="campana" onClick={onClick} aria-label={n ? `Notificaciones, ${n} sin leer` : "Notificaciones"} aria-current={activa ? "page" : undefined}
       style={{ position: "relative", width: 40, height: 40, borderRadius: 12, border: "1px solid rgba(34,48,31,.12)", background: activa ? "var(--green-tint)" : "rgba(255,255,255,.75)", cursor: "pointer", display: "grid", placeItems: "center", flexShrink: 0 }}>
       <Icon name="bell" size={19} stroke={activa ? "var(--green-deep)" : "var(--ink)"} />
       {n > 0 && <span aria-hidden="true" style={{ position: "absolute", top: -5, right: -5, minWidth: 19, height: 19, padding: "0 5px", borderRadius: 999, background: "var(--pink)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 800, fontSize: 11, display: "grid", placeItems: "center", boxShadow: "0 0 0 2px #f6f8f1" }}>{n > 9 ? "9+" : n}</span>}
@@ -64,7 +64,7 @@ export default function Navbar({ user = "Usuario", role = "ciudadano", onLogout 
             {links.map((l) => {
               const active = location.pathname === l.path || (l.path === "/salas" && location.pathname.startsWith("/salas"));
               return (
-                <button key={l.path + l.label} type="button" aria-current={active ? "page" : undefined} onClick={() => navigate(l.path)} style={{
+                <button key={l.path + l.label} type="button" data-tour={l.path} aria-current={active ? "page" : undefined} onClick={() => navigate(l.path)} style={{
                   fontFamily: "var(--sans)", fontWeight: 600, fontSize: 15, cursor: "pointer", border: "none",
                   background: active ? "var(--green-tint)" : "transparent", color: active ? "var(--green-deep)" : "#46533f",
                   boxShadow: active ? "inset 0 0 0 1px #cfe6c6" : "none",

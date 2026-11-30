@@ -73,6 +73,14 @@ export default function MisSolicitudes() {
   const nombre = user?.nombre?.split(" ")[0] || "ciudadano";
   const handleLogout = () => { logout(); navigate("/login", { replace: true }); };
 
+  // Si Reci acepta, rechaza, cancela o confirma por chat, la lista se recarga
+  const [recarga, setRecarga] = useState(0);
+  useEffect(() => {
+    const h = () => setRecarga((n) => n + 1);
+    window.addEventListener("reci:solicitudes", h);
+    return () => window.removeEventListener("reci:solicitudes", h);
+  }, []);
+
   useEffect(() => {
     listarSolicitudes()
       .then((data) => {
@@ -92,7 +100,7 @@ export default function MisSolicitudes() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [recarga]);
 
   const handleWsMessage = useCallback((msg) => {
     setLista((prev) => prev.map((s) => {

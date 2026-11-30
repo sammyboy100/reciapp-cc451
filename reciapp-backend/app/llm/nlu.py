@@ -154,10 +154,10 @@ PATRONES_INTENCION: list[tuple[str, str]] = [
     ("confirmar", r"^(si|sip|ya|dale|ok|okey|listo|claro|correcto|de acuerdo|perfecto)\b(?!\s+(viene|llega|llego))|\bconfirm"),
     ("cancelar", r"^(no|nop|cancela|cancelar|mejor no|olvidalo)$|^cancela"),
     ("seguimiento", r"donde (esta|viene)|seguimiento|rastrear|ya viene|cuanto falta|llega"),
-    ("ver_solicitudes", r"mis solicitudes|ver solicitudes|historial|estado de mi"),
+    ("ver_solicitudes", r"mis (solicitudes|pedidos|recojos)|ver solicitudes|historial|estado de mi|(que|cuales|cuantos) (pedidos|solicitudes) tengo|tengo (pedidos|solicitudes)|pedidos (tengo|asignados)"),
     ("salas", r"\bsala|\bsalas|comunidad|vecinos|grupo|campana|unirme"),
     ("impacto", r"eco.?creditos|puntos|impacto|cuanto he reciclado|\bnivel\b|co2|arboles"),
-    ("disponibles", r"solicitudes disponibles|que hay para recoger|recojo disponible|pedidos"),
+    ("disponibles", r"disponibles?|que hay para recoger|pedidos nuevos|hay (pedidos|solicitudes)|pedidos"),
     ("perfil", r"\bperfil\b|configuracion|accesibilidad|letra|voz mas lenta|despacio|mas lento|contraste|ajustes"),
     ("como_reciclar", r"(se|puedo) recicla|como (separo|reciclo|lavo)|va en|se bota|que hago con"),
     ("crear_solicitud", r"recicl|recoj|recog|program|solicit|vengan|pasen por|llevar|tengo .*(kg|kilo|bolsa|saco|caja)"),
@@ -167,11 +167,32 @@ PATRONES_INTENCION: list[tuple[str, str]] = [
 ]
 
 
+# Órdenes que Reci EJECUTA (no solo responde). Se revisan antes que el resto
+# porque frases como «ya me recogieron el plástico» también mencionan material.
+PATRONES_COMANDO: list[tuple[str, str]] = [
+    ("confirmar_entrega", r"ya (me )?(lo |la |los |las )?(recogieron|recogio|llevaron|llevo|vinieron|vino|paso|pasaron)\b"
+                          r"|ya entregue|confirma(r)? (mi |el |la )?(recojo|entrega|recoleccion)|ya recibio (mi|el) material"),
+    ("cancelar_solicitud", r"\b(cancela|cancelar|cancelame|anula|anular)\b.*\b(solicitud|recojo|pedido|recoleccion)\b"
+                           r"|ya no (quiero|necesito) (el recojo|que vengan|que pasen)"),
+    ("rechazar_pedido", r"\b(rechaza|rechazar|rechazo|rechazalo|rechazala)\b|no (puedo|voy a poder) (ir|recogerlo|recogerla)"
+                        r"|(suelta|libera) (ese|el|este) pedido"),
+    ("aceptar_pedido", r"\b(acepta|aceptar|acepto|toma|tomar|tomo|agarra|agarro)\b.*\b(pedido|solicitud|recojo|ese|esa|este|esta"
+                       r"|primer[oa]?|segund[oa]|tercer[oa]?|ultim[oa]|numero)\b|#\s*\d+"
+                       r"|\b(acepta|toma|agarra)\s+(el|la|los|las)\s+de\b"
+                       r"|\b(aceptalo|aceptala|tomalo|tomala|lo tomo|la tomo|lo acepto|la acepto)\b|^(acepta|aceptar|acepto)$"),
+    ("ganancias", r"cuanto (he |llevo |voy )?gan|mis ganancias|\bganancia|cuanta plata|cuanto dinero|cuanto me (toca|pagan)"),
+    ("canje", r"\bcanje|\bcanjea|\bcanjear|recompensa|\bpremio|cuantos (eco.?)?creditos tengo|mi saldo|cuanto saldo"),
+]
+COMANDOS = {c for c, _ in PATRONES_COMANDO}
+
 _PATRON = dict(PATRONES_INTENCION)
 _VERBO_PEDIDO = r"recicl|recoj|recog|program|solicit|vengan|pasen|tengo|quiero|necesito|llevar|botar"
 
 
 def detectar_intencion(texto_norm: str, materiales: list[str], kg: float | None) -> str:
+    for intent, patron in PATRONES_COMANDO:
+        if re.search(patron, texto_norm):
+            return intent
     # "¿se recicla el vidrio?" es una consulta, no un pedido de recojo
     if re.search(_PATRON["como_reciclar"], texto_norm):
         return "como_reciclar"
@@ -185,6 +206,31 @@ def detectar_intencion(texto_norm: str, materiales: list[str], kg: float | None)
     if detectar_emocion(texto_norm):
         return "emocion"
     return "desconocido"
+
+
+# ── Referencias: «el primero», «el #14», «ese», «el de plástico» ───────────────
+
+ORDINALES = {"primer": 0, "primero": 0, "primera": 0, "segundo": 1, "segunda": 1, "tercer": 2, "tercero": 2,
+             "tercera": 2, "cuarto": 3, "cuarta": 3, "quinto": 4, "quinta": 4}
+
+
+def extraer_referencia(texto_norm: str) -> dict:
+    """A qué pedido se refiere una orden. Todo es opcional; el asistente decide."""
+    ref: dict = {"id": None, "indice": None, "ultimo": False, "deictico": False,
+                 "materiales": extraer_materiales(texto_norm)}
+    m = re.search(r"#\s*(\d{1,6})|\b(?:numero|nro|pedido|solicitud)\s*#?\s*(\d{1,6})\b", texto_norm)
+    if m:
+        ref["id"] = int(m.group(1) or m.group(2))
+    for pal, i in ORDINALES.items():
+        if re.search(r"\b" + pal + r"\b", texto_norm):
+            ref["indice"] = i
+            break
+    m = re.search(r"\b(?:el|la)\s+(\d)\b(?!\s*" + _UNIDAD + ")", texto_norm)
+    if ref["indice"] is None and ref["id"] is None and m:
+        ref["indice"] = int(m.group(1)) - 1
+    ref["ultimo"] = bool(re.search(r"\bultim[oa]\b", texto_norm))
+    ref["deictico"] = bool(re.search(r"\b(ese|esa|este|esta|eso|lo|la)\b", texto_norm))
+    return ref
 
 
 CONSEJOS = {

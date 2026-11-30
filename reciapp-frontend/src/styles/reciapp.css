@@ -186,3 +186,11 @@ html[data-movimiento="reducido"] *, html[data-movimiento="reducido"] *::before, 
 /* DM Serif Display solo tiene peso 400: evita la "negrita falsa" del navegador en títulos */
 h1, h2, h3, h4 { font-weight: 400; }
 .rk-pagina { background: transparent; }
+
+/* Tutorial: Recci da pasitos mientras camina y el botón iluminado late suave */
+@media (prefers-reduced-motion: no-preference) {
+  .recci-paso { animation: recciPaso .26s ease-in-out infinite alternate; }
+  .tour-hueco { animation: tourPulso 1.6s ease-in-out infinite; }
+}
+@keyframes recciPaso { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -7px; rotate: 3deg; } }
+@keyframes tourPulso { 0%, 100% { outline-color: #8cc47a; } 50% { outline-color: #33862c; } }

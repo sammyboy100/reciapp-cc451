@@ -22,11 +22,15 @@ from app.llm.base import Mensaje
 from app.llm.factory import completar_con_respaldo, proveedor_activo
 from app.models.solicitud import Solicitud
 from app.models.user import Usuario
+from app.services import asistente_ordenes as ordenes
 from app.services import impacto
 from app.services import perfil_adaptativo as pa
 
 INTENCIONES = {"crear_solicitud", "ver_solicitudes", "seguimiento", "salas", "impacto", "disponibles",
-               "perfil", "como_reciclar", "confirmar", "cancelar", "saludo", "despedida", "ayuda", "emocion", "desconocido"}
+               "perfil", "como_reciclar", "confirmar", "cancelar", "saludo", "despedida", "ayuda", "emocion", "desconocido",
+               # órdenes que Reci ejecuta (PC4)
+               "confirmar_entrega", "cancelar_solicitud", "aceptar_pedido", "rechazar_pedido", "ganancias", "canje"}
+INTENCIONES_ORDEN = nlu.COMANDOS | {"ver_solicitudes", "disponibles"}
 MATERIALES = set(nlu.SINONIMOS_MATERIAL)
 FRANJAS = {"manana": "en la mañana", "tarde": "en la tarde", "noche": "en la noche"}
 
@@ -187,7 +191,10 @@ def redactar(intencion: str, tono: str, nombre: str, borrador: dict, faltantes: 
     if intencion == "despedida":
         return f"¡Hasta pronto, {nombre}! Gracias por cuidar Lima."
     if intencion == "ayuda":
-        return "Puedo programar recojos, decirte dónde está tu reciclador, mostrar tu impacto, abrir tus salas o agrandar la letra. Solo dímelo."
+        if extra.get("rol") == "reciclador":
+            return "Pídeme «¿qué pedidos tengo?», «¿hay pedidos nuevos?», «acepta el primero», «rechaza ese pedido» o «¿cuánto he ganado?», y lo hago por ti."
+        return ("Puedo programar un recojo, mostrarte tus solicitudes, confirmar una entrega («ya me recogieron»), cancelar un recojo, "
+                "canjear tus eco-créditos o agrandar la letra. Solo dímelo.")
     if intencion == "emocion":
         emo = extra.get("emocion")
         if emo == "frustracion":
@@ -203,7 +210,9 @@ def redactar(intencion: str, tono: str, nombre: str, borrador: dict, faltantes: 
 # ── Orquestación ─────────────────────────────────────────────────────────────
 
 def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
-              historial: list[dict] | None = None, borrador_actual: dict | None = None) -> dict:
+              historial: list[dict] | None = None, borrador_actual: dict | None = None,
+              memoria: dict | None = None) -> dict:
+    """memoria: lo que el chat recuerda entre turnos (última lista, foco, orden por confirmar)."""
     perfil = crud_perfil.obtener(db, usuario.id)
     datos = pa.normalizar(perfil.datos)
     texto_norm = nlu.normalizar(mensaje)
@@ -242,6 +251,21 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
     if borrador_actual and intencion in {"desconocido", "emocion"} and any(local["slots"].values()):
         intencion = "crear_solicitud"
 
+    # Órdenes: manda el NLU local (determinista) para no ejecutar algo por un error del modelo
+    ctx = memoria if isinstance(memoria, dict) else {}
+    pendiente = ctx.get("pendiente") if isinstance(ctx.get("pendiente"), dict) else None
+    if local["intencion"] in nlu.COMANDOS:
+        intencion = local["intencion"]
+    if usuario.rol == "ciudadano":
+        intencion = {"aceptar_pedido": "confirmar", "rechazar_pedido": "cancelar", "ganancias": "impacto"}.get(intencion, intencion)
+    orden = None
+    if pendiente and intencion == "confirmar":
+        orden = ordenes.ejecutar_pendiente(db, usuario, pendiente)
+    elif pendiente and intencion == "cancelar":
+        orden = {"texto": "Ok, no hago nada. Todo queda como estaba.", "accion": {"tipo": "ninguna"}, "contexto": {}}
+    elif intencion in INTENCIONES_ORDEN:
+        orden = ordenes.ejecutar(db, usuario, intencion, texto_norm, ctx)
+
     # 2) Slots: local como base, LLM los mejora, el borrador previo rellena
     slots = {k: v for k, v in local["slots"].items() if v not in (None, [])}
     slots.update(_validar_slots(llm.get("slots")))
@@ -254,11 +278,13 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
                                               {"emocion": emocion, "fuente": "inferida", "canal": canal})
         deriv = pa.derivar(perfil.datos)
 
-    extra: dict = {"emocion": emocion}
+    extra: dict = {"emocion": emocion, "rol": usuario.rol}
     accion: dict = {"tipo": "ninguna"}
     faltantes: list[str] = []
 
-    if intencion == "crear_solicitud":
+    if orden is not None:
+        accion = orden["accion"]
+    elif intencion == "crear_solicitud":
         autocompletado = []
         if "franja_horaria" not in borrador and deriv["franja_preferida"]:
             borrador["franja_horaria"] = deriv["franja_preferida"]
@@ -310,9 +336,16 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
     tono = deriv["tono_asistente"]
     usar_llm = (not uso_respaldo and resp.proveedor != "local" and isinstance(llm.get("respuesta"), str)
                 and llm["respuesta"].strip() and intencion not in {"impacto"})
-    texto = llm["respuesta"].strip() if usar_llm else redactar(
-        intencion, tono, usuario.nombre.split(" ")[0], borrador, faltantes, extra,
-        semilla=len(mensaje) + datos["aprendido"]["interacciones"])
+    if orden is not None:
+        texto = orden["texto"]   # el resultado real de la orden, nunca un texto inventado por el modelo
+    else:
+        texto = llm["respuesta"].strip() if usar_llm else redactar(
+            intencion, tono, usuario.nombre.split(" ")[0], borrador, faltantes, extra,
+            semilla=len(mensaje) + datos["aprendido"]["interacciones"])
+    # Memoria corta para «ese», «el primero»…; lo pendiente solo dura un turno
+    nuevo_ctx = {"lista": ctx.get("lista"), "foco": ctx.get("foco")}
+    if orden is not None:
+        nuevo_ctx.update(orden.get("contexto") or {})
 
     crud_perfil.registrar_evento(db, usuario.id, "interaccion", {"canal": canal, "intencion": intencion})
 
@@ -324,7 +357,8 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
         "borrador": borrador if intencion == "crear_solicitud" else None,
         "faltantes": faltantes,
         "accion": accion,
-        "sugerencias": _sugerencias(intencion, usuario.rol, deriv),
+        "sugerencias": _sugerencias(intencion, usuario.rol, deriv, accion),
+        "contexto": {k: v for k, v in nuevo_ctx.items() if v},
         "velocidad_voz": deriv["velocidad_voz"],
         "proveedor": resp.proveedor,
         "modelo": resp.modelo,
@@ -333,13 +367,20 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
     }
 
 
-def _sugerencias(intencion: str, rol: str, deriv: dict) -> list[str]:
+def _sugerencias(intencion: str, rol: str, deriv: dict, accion: dict | None = None) -> list[str]:
+    accion = accion or {}
+    if accion.get("tipo") == "pedir_confirmacion":
+        return ["Sí", "No"]
     if rol == "reciclador":
-        return ["¿Qué solicitudes hay?", "Mis salas", "Habla más lento"]
+        if accion.get("tipo") == "lista_solicitudes":
+            return ["Acepta el primero", "Rechaza ese pedido", "¿Cuánto he ganado?"]
+        return ["¿Qué pedidos tengo?", "¿Hay pedidos nuevos?", "¿Cuánto he ganado?", "Habla más lento"]
+    if accion.get("tipo") == "lista_solicitudes":
+        return ["Ya me recogieron", "Cancela mi solicitud", "¿Cuántos créditos tengo?"]
     mat = nlu.ETIQUETA_MATERIAL.get(deriv["material_frecuente"] or "plastico")
     if intencion == "crear_solicitud":
         return ["Sí, confirmo", "Mejor en la tarde", "Son 5 kilos"]
-    return [f"Reciclar {mat} mañana", "¿Dónde está mi reciclador?", "¿Cuál es mi impacto?", "Letra más grande"]
+    return [f"Reciclar {mat} mañana", "Mis solicitudes", "¿Cuántos créditos tengo?", "¿Dónde está mi reciclador?"]
 
 
 def info_proveedor() -> dict:

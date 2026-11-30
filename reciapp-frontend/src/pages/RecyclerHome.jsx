@@ -36,6 +36,14 @@ export default function RecyclerHome() {
   const [loading, setLoading] = useState(true);
   const [rutaData, setRutaData] = useState({});
 
+  // Si Reci acepta, rechaza, cancela o confirma por chat, la lista se recarga
+  const [recarga, setRecarga] = useState(0);
+  useEffect(() => {
+    const h = () => setRecarga((n) => n + 1);
+    window.addEventListener("reci:solicitudes", h);
+    return () => window.removeEventListener("reci:solicitudes", h);
+  }, []);
+
   useEffect(() => {
     listarSolicitudes()
       .then((data) => {
@@ -54,7 +62,7 @@ export default function RecyclerHome() {
     listarDisponibles()
       .then((data) => setDisponibles((data || []).map(normalizeEntrante)))
       .catch(() => {});
-  }, []);
+  }, [recarga]);
 
   const handleWsMessage = useCallback((msg) => {
     if (msg.tipo === "ruta_actualizada") {
@@ -125,7 +133,7 @@ export default function RecyclerHome() {
       <main className="screen" style={{ maxWidth: 1120, width: "100%", margin: "0 auto", padding: "clamp(26px, 4vw, 44px) clamp(16px, 4vw, 36px) 60px" }}>
         <PageHead eyebrow="Panel del reciclador" title={<span>Hola, <em style={{ color: "var(--green)" }}>{userName.split(" ")[0]}</em>.</span>} sub="Acepta recolecciones y registra tu ruta del día."
           right={
-            <button type="button" onClick={() => setDisponible(!disponible)} style={{ display: "inline-flex", alignItems: "center", gap: 11, background: disponible ? "var(--green)" : "var(--cream-card)", border: "1.5px solid " + (disponible ? "var(--green)" : "var(--line)"), borderRadius: 999, padding: "8px 8px 8px 18px", cursor: "pointer", boxShadow: disponible ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
+            <button type="button" data-tour="disponible" aria-pressed={disponible} onClick={() => setDisponible(!disponible)} style={{ display: "inline-flex", alignItems: "center", gap: 11, background: disponible ? "var(--green)" : "var(--cream-card)", border: "1.5px solid " + (disponible ? "var(--green)" : "var(--line)"), borderRadius: 999, padding: "8px 8px 8px 18px", cursor: "pointer", boxShadow: disponible ? "0 10px 22px -12px rgba(51,134,44,.55)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)" }}>
               <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14.5, color: disponible ? "#fff" : "var(--ink-soft)" }}>{disponible ? "Disponible" : "No disponible"}</span>
               <span style={{ width: 44, height: 26, borderRadius: 999, background: disponible ? "var(--green-deep)" : "var(--line)", position: "relative", transition: "background .2s" }}><span style={{ position: "absolute", top: 3, left: disponible ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "#fff", transition: "left .2s", boxShadow: "0 1px 3px oklch(0 0 0 / 0.3)" }} /></span>
             </button>

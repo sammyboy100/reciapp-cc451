@@ -131,7 +131,7 @@ export default function AdminHome() {
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 22, alignItems: "start" }} className="admin-grid">
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-              <h2 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "var(--ink)", margin: 0 }}>Recicladores por validar</h2>
+              <h2 data-tour="validar" style={{ fontFamily: "var(--serif)", fontSize: 24, color: "var(--ink)", margin: 0 }}>Recicladores por validar</h2>
               <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13, color: "#fff", background: "var(--orange)", borderRadius: 999, padding: "2px 11px" }}>{pend.length}</span>
             </div>
             {pend.length === 0 ? (
@@ -169,7 +169,7 @@ export default function AdminHome() {
                   <input type="date" value={v} max={hoyISO()} onChange={(e) => f(e.target.value)} style={{ display: "block", marginTop: 5, fontFamily: "var(--sans)", fontSize: 14.5, padding: "9px 10px", borderRadius: 12, border: "1px solid var(--line)", background: "#fff", color: "var(--ink)" }} />
                 </label>
               ))}
-              <PrimaryButton type="button" size="sm" loading={bajando} onClick={bajar}><Icon name="upload" size={17} stroke="#fff" style={{ transform: "rotate(180deg)" }} />Descargar CSV</PrimaryButton>
+              <span data-tour="reporte"><PrimaryButton type="button" size="sm" loading={bajando} onClick={bajar}><Icon name="upload" size={17} stroke="#fff" style={{ transform: "rotate(180deg)" }} />Descargar CSV</PrimaryButton></span>
             </div>
           </div>
           {rep && (

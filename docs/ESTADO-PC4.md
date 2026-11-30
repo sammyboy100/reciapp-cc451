@@ -14,6 +14,13 @@
 
 Además: **recuperar contraseña** con código de 6 dígitos (`/recuperar`), **términos y privacidad** (`/privacidad`, Ley N.° 29733), sección «Gana todo el barrio» en la página de inicio e identidad visual unificada con Recci y los vecinos del pack de marca.
 
+### Actualización: asistente que ejecuta órdenes y tutorial interactivo
+
+- **Reci ejecuta órdenes** (HU-29): el reciclador pide sus pedidos, toma, acepta o rechaza; el vecino ve sus recojos, confirma la entrega, cancela (con confirmación) y canjea eco-créditos (con confirmación). Usa las mismas reglas que los botones (`app/services/operaciones.py`).
+- **Tutorial interactivo** (HU-30): Recci camina hasta cada botón, lo señala e ilumina; el botón iluminado se puede usar de verdad.
+- **Nuevo endpoint:** `PUT /api/solicitudes/{id}/cancelar` (ciudadano; solo si está pendiente o asignada).
+- **Pruebas:** 93 pasan (20 nuevas en `tests/test_asistente_ordenes.py`). La precisión del NLU no cambió: 98,3 % en desarrollo y 80 % en el conjunto de prueba.
+
 ## Módulos
 
 | Módulo | PC3 | PC4 | Notas |
@@ -39,7 +46,7 @@ Además: **recuperar contraseña** con código de 6 dígitos (`/recuperar`), **t
 
 ## Pruebas automáticas
 
-`pytest -q` → **73 pruebas pasan**, de ellas 9 nuevas en `tests/test_pc4.py` (canje, saldo insuficiente, rol, centros por material, ganancias, notificaciones, resumen y reporte admin con CSV, recuperar y restablecer contraseña).
+`pytest -q` → **93 pruebas pasan** (73 de la primera parte de la PC4 + 20 del asistente que ejecuta órdenes), de ellas 9 nuevas en `tests/test_pc4.py` (canje, saldo insuficiente, rol, centros por material, ganancias, notificaciones, resumen y reporte admin con CSV, recuperar y restablecer contraseña).
 
 ## Nuevos endpoints
 

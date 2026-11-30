@@ -33,7 +33,7 @@ export default function TarjetaSolicitudDisponible({ s, onTomar }) {
       </div>
       <p style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", margin: "12px 0 0" }}><Icon name="pin" size={15} stroke="var(--ink-soft)" />{s.direccion}</p>
 
-      <button type="button" disabled={estado === "cargando"} onClick={tomar}
+      <button type="button" data-tour="tomar" disabled={estado === "cargando"} onClick={tomar}
         style={{ width: "100%", marginTop: 16, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, color: "#fff", background: "var(--orange)", border: "none", borderRadius: 14, padding: 12, cursor: estado === "cargando" ? "default" : "pointer", opacity: estado === "cargando" ? 0.7 : 1, boxShadow: "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
         <Icon name="truck" size={18} stroke="#fff" />{estado === "cargando" ? "Tomando…" : "Tomar esta solicitud"}
       </button>

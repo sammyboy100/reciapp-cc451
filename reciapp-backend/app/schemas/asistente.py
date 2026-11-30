@@ -13,6 +13,7 @@ class ChatIn(BaseModel):
     canal: Literal["voz", "texto"] = "texto"
     historial: list[TurnoHistorial] = Field(default_factory=list)
     borrador: dict | None = None
+    contexto: dict | None = None   # memoria corta de órdenes: última lista, foco y lo pendiente de confirmar
 
 
 class ChatOut(BaseModel):
@@ -24,6 +25,7 @@ class ChatOut(BaseModel):
     faltantes: list[str]
     accion: dict
     sugerencias: list[str]
+    contexto: dict = {}
     velocidad_voz: float
     proveedor: str
     modelo: str

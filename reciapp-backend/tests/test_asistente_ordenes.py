@@ -162,3 +162,22 @@ def test_boton_de_tarjeta_usa_el_pedido_exacto(client):
     r = _chat(client, hr, "Tomar: 6 kg de papel", {"forzar": {"intencion": "aceptar_pedido", "id": nueva["id"]}})
     assert r["accion"]["tipo"] == "solicitud_actualizada" and r["accion"]["solicitud"]["id"] == nueva["id"]
     assert f"#{nueva['id']}" not in r["respuesta"]
+
+
+def test_cancelar_no_se_confunde_con_pedir(client):
+    """Caso real: «quiero cancelar el de 1.7 kg de plástico» (copiado de «1. 7 kg») creaba un pedido nuevo."""
+    h = _h(client, "ana@reciapp.pe")
+    base = {"franja_horaria": "tarde", "direccion": "Calle Las Lomas 1", "latitud": -11.86, "longitud": -77.07}
+    a = client.post("/api/solicitudes", headers=h, json={**base, "tipo_residuo": "plastico", "cantidad_kg": 7, "fecha_recoleccion": "2030-02-01"}).json()
+    b = client.post("/api/solicitudes", headers=h, json={**base, "tipo_residuo": "plastico", "cantidad_kg": 7, "fecha_recoleccion": "2030-02-02"}).json()
+    lista = _chat(client, h, "mis solicitudes")
+    orden = [i["id"] for i in lista["accion"]["items"]]
+    assert a["id"] in orden and b["id"] in orden
+    pos = orden.index(a["id"]) + 1
+    r = _chat(client, h, f"quiero cancelar el de {pos}.7 kg de plastico", lista["contexto"])
+    assert r["intencion"] != "crear_solicitud"
+    assert r["accion"]["tipo"] == "pedir_confirmacion" and r["contexto"]["pendiente"]["id"] == a["id"]
+    # Dos de plástico sin más pistas: pregunta cuál en vez de adivinar
+    r2 = _chat(client, h, "cancela el de plástico", lista["contexto"])
+    assert r2["accion"]["tipo"] == "lista_solicitudes"
+    assert client.get(f"/api/solicitudes/{b['id']}", headers=h).json()["estado"] == "pendiente"

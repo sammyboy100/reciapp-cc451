@@ -172,7 +172,9 @@ PATRONES_INTENCION: list[tuple[str, str]] = [
 PATRONES_COMANDO: list[tuple[str, str]] = [
     ("confirmar_entrega", r"ya (me )?(lo |la |los |las )?(recogieron|recogio|llevaron|llevo|vinieron|vino|paso|pasaron)\b"
                           r"|ya entregue|confirma(r)? (mi |el |la )?(recojo|entrega|recoleccion)|ya recibio (mi|el) material"),
-    ("cancelar_solicitud", r"\b(cancela|cancelar|cancelame|anula|anular)\b.*\b(solicitud|recojo|pedido|recoleccion)\b"
+    # «cancela el de plástico», «anula ese», «borra el segundo», «elimina mi pedido de vidrio»:
+    # un verbo de cancelar seguido de algo más. «cancela» o «no» a secas siguen siendo `cancelar`.
+    ("cancelar_solicitud", r"\b(cancela\w*|anula\w*|elimina\w*|borra\w*)\b\s+\S+"
                            r"|ya no (quiero|necesito) (el recojo|que vengan|que pasen)"),
     ("rechazar_pedido", r"\b(rechaza|rechazar|rechazo|rechazalo|rechazala)\b|no (puedo|voy a poder) (ir|recogerlo|recogerla)"
                         r"|(suelta|libera) (ese|el|este) pedido"),
@@ -228,6 +230,10 @@ def extraer_referencia(texto_norm: str) -> dict:
     m = re.search(r"\b(?:el|la)\s+(\d)\b(?!\s*" + _UNIDAD + ")", texto_norm)
     if ref["indice"] is None and ref["id"] is None and m:
         ref["indice"] = int(m.group(1)) - 1
+    # «1. 7 kg de plástico» copiado de la lista del chat (a veces queda «1.7 kg»)
+    m = re.search(r"\b([1-9])\s*[.)]\s*(\d+(?:[.,]\d+)?)\s*" + _UNIDAD, texto_norm)
+    ref["copia"] = (int(m.group(1)) - 1, float(m.group(2).replace(",", "."))) if m else None
+    ref["kg"] = extraer_cantidad_kg(texto_norm)
     ref["ultimo"] = bool(re.search(r"\bultim[oa]\b", texto_norm))
     ref["deictico"] = bool(re.search(r"\b(ese|esa|este|esta|eso|lo|la)\b", texto_norm))
     return ref

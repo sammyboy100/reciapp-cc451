@@ -262,6 +262,11 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
         intencion = forzar["intencion"]
     if usuario.rol == "ciudadano":
         intencion = {"aceptar_pedido": "confirmar", "rechazar_pedido": "cancelar", "ganancias": "impacto"}.get(intencion, intencion)
+    # «cancela eso» mientras arma un pedido nuevo = descartar el borrador, no cancelar uno existente
+    if intencion == "cancelar_solicitud" and borrador_actual and not forzar:
+        r = nlu.extraer_referencia(texto_norm)
+        if not (r["materiales"] or r["indice"] is not None or r["id"] or re.search(r"solicitud|pedido|recojo", texto_norm)):
+            intencion = "cancelar"
     orden = None
     if pendiente and intencion == "confirmar":
         orden = ordenes.ejecutar_pendiente(db, usuario, pendiente)

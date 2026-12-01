@@ -1,0 +1,4 @@
+a6d12a0a6a2881acfd715ff0679ad4b5  reciapp-backend/app/llm/nlu.py
+29547cdbe06476d82c24f71ddf24349f  reciapp-backend/app/services/asistente.py
+9401756832adbea0b1b7fb1d0c6ae337  reciapp-backend/app/services/asistente_ordenes.py
+6c5d3f48fcae03d88de8aa21ab9702a4  reciapp-backend/tests/test_asistente_ordenes.py

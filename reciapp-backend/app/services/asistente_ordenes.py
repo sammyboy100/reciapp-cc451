@@ -86,17 +86,30 @@ def resolver(texto_norm: str, candidatos: list[Solicitud], contexto: dict) -> tu
         return por_id.get(ref["id"]), (None if ref["id"] in por_id else "no_esta")
     # Orden de la última lista que vio el usuario (si sigue vigente)
     orden = [por_id[i] for i in (contexto.get("lista") or []) if i in por_id] or candidatos
+    if ref.get("copia"):
+        i, kg = ref["copia"]
+        if i < len(orden) and abs(orden[i].cantidad_kg - kg) < 0.01:
+            return orden[i], None
     if ref["indice"] is not None:
         return (orden[ref["indice"]], None) if ref["indice"] < len(orden) else (None, "no_esta")
     if ref["ultimo"]:
         return orden[-1], None
+    kg = ref.get("kg")
     if ref["materiales"]:
         con = [s for s in orden if s.tipo_residuo in ref["materiales"]]
+        if kg is not None and len(con) > 1:   # «el de 7 kg de plástico» desempata
+            exactos = [s for s in con if abs(s.cantidad_kg - kg) < 0.01]
+            if len(exactos) == 1:
+                return exactos[0], None
         if len(con) == 1:
             return con[0], None
         if len(con) > 1:
             return None, "ambiguo"
         return None, "no_esta"   # nombró un material que no está entre sus pedidos: nunca adivinar otro
+    if kg is not None and not ref["materiales"]:
+        exactos = [s for s in orden if abs(s.cantidad_kg - kg) < 0.01]
+        if len(exactos) == 1:
+            return exactos[0], None
     foco = contexto.get("foco")
     if foco in por_id:
         return por_id[foco], None

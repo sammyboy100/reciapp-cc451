@@ -5,8 +5,9 @@ from app.api.v1.dependencies import get_current_user, require_role
 from app.crud import crud_perfil, crud_solicitud, crud_user
 from app.db.session import get_db
 from app.models.user import Usuario
-from app.schemas.solicitud import SolicitudCreate, SolicitudOut
+from app.schemas.solicitud import SolicitudCreate, SolicitudListaOut, SolicitudOut
 from app.services import operaciones as ops
+from app.services import detalle_solicitud as det
 from app.services.asignacion import programar_asignacion_fallback, trigger_asignacion
 from app.websockets.manager import manager
 
@@ -23,7 +24,7 @@ def _ejecutar(fn, *args):
 
 @router.post(
     "",
-    response_model=SolicitudOut,
+    response_model=SolicitudListaOut,
     status_code=status.HTTP_201_CREATED,
     summary="Crear solicitud de recolección",
 )
@@ -33,6 +34,7 @@ def crear_solicitud(
     current_user: Usuario = Depends(require_role("ciudadano")),
 ):
     solicitud = crud_solicitud.create(db, data, current_user.id)
+    det.guardar_extras(db, solicitud.id, data.observaciones, data.referencia, data.opciones, data.fotos)
     # Personalización continua: el perfil aprende material, franja, dirección y ritmo
     crud_perfil.registrar_evento(db, current_user.id, "solicitud_creada", {
         "tipo_residuo": solicitud.tipo_residuo, "cantidad_kg": solicitud.cantidad_kg,
@@ -55,14 +57,16 @@ def crear_solicitud(
             "franja_horaria": solicitud.franja_horaria,
             "latitud": solicitud.latitud,
             "longitud": solicitud.longitud,
+            "opciones": [o for o in (data.opciones or []) if o in det.OPCIONES],
+            "observaciones": data.observaciones,
         })
     programar_asignacion_fallback(solicitud.id)
-    return solicitud
+    return det.enriquecer(db, [solicitud])[0]
 
 
 @router.get(
     "",
-    response_model=list[SolicitudOut],
+    response_model=list[SolicitudListaOut],
     summary="Listar mis solicitudes",
 )
 def listar_solicitudes(
@@ -70,20 +74,20 @@ def listar_solicitudes(
     current_user: Usuario = Depends(get_current_user),
 ):
     if current_user.rol == "reciclador":
-        return crud_solicitud.get_by_reciclador(db, current_user.id)
-    return crud_solicitud.get_by_ciudadano(db, current_user.id)
+        return det.enriquecer(db, crud_solicitud.get_by_reciclador(db, current_user.id))
+    return det.enriquecer(db, crud_solicitud.get_by_ciudadano(db, current_user.id))
 
 
 @router.get(
     "/disponibles",
-    response_model=list[SolicitudOut],
+    response_model=list[SolicitudListaOut],
     summary="Listar solicitudes pendientes que cualquier reciclador puede tomar",
 )
 def listar_disponibles(
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(require_role("reciclador")),
 ):
-    return crud_solicitud.get_pendientes(db)
+    return det.enriquecer(db, crud_solicitud.get_pendientes(db))
 
 
 @router.put(

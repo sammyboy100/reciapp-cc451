@@ -175,7 +175,7 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
                 return _resp("Ese pedido ya no está disponible; quizás otro reciclador lo tomó. Te muestro los que quedan.",
                              _mostrar(candidatos, "reciclador"), {"lista": [c.id for c in candidatos[:6]]})
             return _resp("¿Cuál acepto? Dime «el primero», «el segundo» o el material, o tócalo en la lista.",
-                         _mostrar(candidatos, "reciclador"), {"lista": [c.id for c in candidatos[:6]]})
+                         _mostrar(candidatos, "reciclador"), {"lista": [c.id for c in candidatos[:6]], "esperando": "aceptar_pedido"})
         try:
             s = ops.tomar_o_aceptar(db, s.id, u)
         except ops.OperacionError as e:
@@ -190,7 +190,7 @@ def reciclador(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> di
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes pedidos asignados por responder. Si ya vas en camino y no puedes ir, avísale al vecino desde el panel.")
             return _resp("¿Cuál rechazo? Dime «el primero», el material o tócalo en la lista.", _mostrar(candidatos, "reciclador"),
-                         {"lista": [c.id for c in candidatos[:6]]})
+                         {"lista": [c.id for c in candidatos[:6]], "esperando": "rechazar_pedido"})
         try:
             s = ops.rechazar(db, s.id, u)
         except ops.OperacionError as e:
@@ -247,7 +247,7 @@ def ciudadano(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> dic
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes recojos por confirmar. Aparecen cuando el reciclador registra la foto y el peso.")
             return _resp("¿Cuál confirmo? Tócalo en la lista o dime el material.", _mostrar(candidatos, "ciudadano"),
-                         {"lista": [c.id for c in candidatos[:6]]})
+                         {"lista": [c.id for c in candidatos[:6]], "esperando": "confirmar_entrega"})
         try:
             s, creditos = ops.confirmar_entrega(db, s.id, u)
         except ops.OperacionError as e:
@@ -271,7 +271,7 @@ def ciudadano(db: Session, u: Usuario, intencion: str, t: str, ctx: dict) -> dic
             if motivo in ("ninguno", "no_esta"):
                 return _resp("No tienes recojos que se puedan cancelar.")
             return _resp("¿Cuál cancelo? Tócalo en la lista o dime el material.", _mostrar(candidatos, "ciudadano"),
-                         {"lista": [c.id for c in candidatos[:6]]})
+                         {"lista": [c.id for c in candidatos[:6]], "esperando": "cancelar_solicitud"})
         return _resp(f"¿Seguro que cancelo el recojo de {corto(s)}? Dime «sí» para cancelarlo o «no» para dejarlo.",
                      {"tipo": "pedir_confirmacion", "solicitud": item(s, "ciudadano")},
                      {"pendiente": {"tipo": "cancelar", "id": s.id}, "foco": s.id})

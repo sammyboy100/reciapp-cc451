@@ -19,20 +19,31 @@ const PISTAS = [
   "Escribe tu dirección y toca el mapa para marcar el punto de recojo.",
 ];
 
+// Con o sin red el mensaje es el mismo: si no había conexión, el pedido se guardó
+// en el teléfono y se envía solo en cuanto vuelva (lib/colaOffline.js).
 function SolicitudCreada({ data, onClose, encolada }) {
   const franja = FRANJAS.find((f) => f.id === data.franja);
+  const varios = data.tipos.length > 1;
   return (
     <div className="screen" style={{ textAlign: "center", padding: "10px 0 6px" }}>
       <ReciMascota estado="celebrando" size={96} style={{ margin: "6px auto 20px" }} />
-      <h3 style={{ fontFamily: "var(--serif)", fontSize: 28, color: "var(--ink)", margin: "0 0 8px" }}>{encolada ? "¡Guardada sin conexión!" : "¡Solicitud creada!"}</h3>
-      <p style={{ fontFamily: "var(--sans)", fontSize: 15, color: "var(--ink-soft)", margin: "0 auto 20px", maxWidth: 340, lineHeight: 1.55 }}>{encolada
-        ? <>No hay señal ahora, pero tu pedido quedó guardado en el celular. <strong style={{ color: "var(--ink)" }}>Se enviará solo</strong> apenas vuelva la conexión.</>
-        : <>Buscamos un reciclador disponible cerca de <strong style={{ color: "var(--ink)" }}>{data.direccion}</strong>. Te avisaremos cuando alguien la acepte.</>}</p>
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 22 }}>{encolada ? <span style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13, color: "#fff", background: "var(--orange)", borderRadius: 999, padding: "4px 11px" }}>⏳ En cola</span> : <StatusBadge estado="pendiente" />}<span style={{ fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)" }}>{data.kg} kg · {franja?.label}</span></div>
+      <h3 style={{ fontFamily: "var(--serif)", fontSize: 28, color: "var(--ink)", margin: "0 0 8px" }}>{varios ? `¡Creamos ${data.tipos.length} recojos!` : "¡Solicitud creada!"}</h3>
+      {varios && <p style={{ fontFamily: "var(--sans)", fontSize: 14, color: "var(--ink-soft)", margin: "0 auto 8px", maxWidth: 340 }}>Uno por material, para que cada uno sume sus eco-créditos.</p>}
+      {encolada && (
+        <p style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", fontFamily: "var(--sans)", fontSize: 14, color: "var(--ink)", background: "var(--cream)", border: "1px dashed var(--ink-soft)", borderRadius: 14, padding: "10px 14px", margin: "0 auto 14px", maxWidth: 380 }}>
+          <Icon name="wifiOff" size={20} stroke="var(--ink)" style={{ flexShrink: 0 }} />
+          <span>Estás sin conexión. Tu pedido quedó guardado en el celular y <strong>se enviará solo</strong> cuando vuelva el internet.</span>
+        </p>
+      )}
+      <p style={{ fontFamily: "var(--sans)", fontSize: 15, color: "var(--ink-soft)", margin: "0 auto 20px", maxWidth: 340, lineHeight: 1.55 }}>
+        Buscamos un reciclador disponible cerca de <strong style={{ color: "var(--ink)" }}>{data.direccion}</strong>. Te avisaremos cuando alguien la acepte.
+      </p>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 22 }}><StatusBadge estado="pendiente" /><span style={{ fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)" }}>{data.kg} kg · {franja?.label}</span></div>
       <div><PrimaryButton type="button" onClick={onClose} full>Ver mis solicitudes</PrimaryButton></div>
     </div>
   );
 }
+
 
 function datosIniciales(derivado) {
   // Personalización continua: arranca con lo que el usuario suele elegir
@@ -40,6 +51,7 @@ function datosIniciales(derivado) {
     tipos: [], kg: derivado?.kg_sugerido || 5, dia: 0,
     franja: derivado?.franja_preferida || "manana",
     direccion: derivado?.direccion_habitual || "",
+    fotos: [], opciones: [], observaciones: "", referencia: "",
     lat: derivado?.coords_habituales?.[0] ?? null, lon: derivado?.coords_habituales?.[1] ?? null,
   };
 }
@@ -98,15 +110,25 @@ export default function NuevaSolicitudModal({ open, onClose, onSubmit, inicial, 
       const hoy = new Date();
       hoy.setDate(hoy.getDate() + data.dia);
       const fecha = hoy.toISOString().split("T")[0];
-      const r = await enviarOEncolar("solicitud", {
-        tipo_residuo: data.tipos[0],
-        cantidad_kg: data.kg,
-        fecha_recoleccion: fecha,
-        franja_horaria: data.franja,
-        direccion: data.direccion,
-        ...(data.lat !== null && { latitud: data.lat, longitud: data.lon }),
-        canal, duracion_seg: Math.round((Date.now() - t0.current) / 1000),
-      }, `Recojo de ${data.kg} kg`);
+      // Un recojo por material (el backend guarda un tipo por solicitud); los kilos se reparten
+      const kgCada = Math.max(0.5, Math.round((data.kg / data.tipos.length) * 2) / 2);
+      let r = null;
+      for (const [i, tipo] of data.tipos.entries()) {
+        const res = await enviarOEncolar("solicitud", {
+          tipo_residuo: tipo,
+          cantidad_kg: data.tipos.length > 1 ? kgCada : data.kg,
+          fecha_recoleccion: fecha,
+          franja_horaria: data.franja,
+          direccion: data.direccion,
+          ...(data.lat !== null && { latitud: data.lat, longitud: data.lon }),
+          canal, duracion_seg: Math.round((Date.now() - t0.current) / 1000),
+          observaciones: data.observaciones?.trim() || undefined,
+          referencia: data.referencia?.trim() || undefined,
+          opciones: data.opciones,
+          fotos: i === 0 ? data.fotos : [],   // las fotos van una sola vez
+        }, `Recojo de ${data.tipos.length > 1 ? kgCada : data.kg} kg`);
+        r = r?.encolada ? r : res;
+      }
       setEncolada(r.encolada);
       setStatus("done");
       burst({ x: 0.5, y: 0.55 });

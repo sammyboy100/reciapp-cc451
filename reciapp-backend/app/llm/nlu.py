@@ -210,6 +210,48 @@ def detectar_intencion(texto_norm: str, materiales: list[str], kg: float | None)
     return "desconocido"
 
 
+# ── Cosas que no se reciclan con ReciApp ─────────────────────────────────────
+# Para responder con sentido a «quiero reciclar una bomba atómica» o «unas jeringas»
+# en vez de seguir pidiendo el material como si fuera un pedido normal.
+
+NO_RECICLABLE = {
+    "peligro": ["bomba", "bombas", "explosivo", "explosivos", "granada", "granadas", "dinamita", "arma", "armas",
+                "pistola", "revolver", "bala", "balas", "municion", "municiones", "radiactivo", "radioactivo",
+                "nuclear", "atomica", "atomico", "uranio", "misil", "polvora"],
+    "seres": ["persona", "personas", "mi hermano", "mi hermana", "mi suegra", "mi suegro", "mi ex", "mi esposo", "mi esposa",
+              "perro", "perros", "gato", "gatos", "mascota", "mascotas", "bebe"],
+    "peligroso_domestico": ["medicina", "medicinas", "medicamento", "medicamentos", "pastillas", "jeringa", "jeringas",
+                            "aguja", "agujas", "aceite", "pintura", "pinturas", "solvente", "thinner", "quimico", "quimicos",
+                            "veneno", "insecticida", "fluorescente", "fluorescentes", "termometro", "panales", "panal"],
+    "voluminoso": ["desmonte", "escombros", "llanta", "llantas", "neumatico", "neumaticos", "colchon", "colchones",
+                   "mueble", "muebles", "sofa", "ropero", "inodoro"],
+}
+_GENERICOS = {"algo", "cosas", "cosa", "basura", "residuos", "material", "materiales", "eso", "esto", "lo de siempre",
+              "lo mismo", "reciclables", "todo", "un poco", "bastante"}
+_VERBO_OBJETO = re.compile(r"\b(?:reciclar|recicle|reciclen|recojan|recoger|botar|bote|desechar|deshacerme de|llevar|lleven)\s+(.+)")
+_DETERMINANTES = re.compile(r"^(?:(?:un|una|unos|unas|el|la|los|las|mi|mis|este|esta|estos|estas|mucho|mucha|muchos|muchas|"
+                            r"\d+(?:[.,]\d+)?\s*(?:kg|kilos?|bolsas?)?\s*de)\s+)+")
+_FIN_OBJETO = re.compile(r"\s+\b(?:manana|hoy|pasado|el lunes|el martes|el miercoles|el jueves|el viernes|el sabado|el domingo|"
+                         r"en la|por la|a las|en mi|de mi casa|porfa|por favor)\b.*$")
+
+
+def no_reciclable(texto_norm: str) -> dict | None:
+    """Si el usuario quiere reciclar algo que ReciApp no recoge, dice qué es y de qué tipo."""
+    if extraer_materiales(texto_norm):
+        return None
+    for tipo, palabras in NO_RECICLABLE.items():
+        for p in palabras:
+            if re.search(r"\b" + re.escape(p) + r"\b", texto_norm):
+                return {"tipo": tipo, "objeto": p}
+    m = _VERBO_OBJETO.search(texto_norm)
+    if not m:
+        return None
+    obj = _FIN_OBJETO.sub("", _DETERMINANTES.sub("", m.group(1).strip(" .,!?"))).strip(" .,!?")
+    if len(obj) < 3 or obj in _GENERICOS or obj.split()[0] in _GENERICOS:
+        return None
+    return {"tipo": "desconocido", "objeto": obj}
+
+
 # ── Referencias: «el primero», «el #14», «ese», «el de plástico» ───────────────
 
 ORDINALES = {"primer": 0, "primero": 0, "primera": 0, "segundo": 1, "segunda": 1, "tercer": 2, "tercero": 2,
@@ -227,6 +269,10 @@ def extraer_referencia(texto_norm: str) -> dict:
         if re.search(r"\b" + pal + r"\b", texto_norm):
             ref["indice"] = i
             break
+    # «el dos», «la tres» (dicho en voz) — sin confundir con «dos kilos»
+    m = re.search(r"\b(?:el|la|numero)\s+(uno|dos|tres|cuatro|cinco)\b(?!\s*" + _UNIDAD + ")", texto_norm)
+    if m and ref["indice"] is None:
+        ref["indice"] = ["uno", "dos", "tres", "cuatro", "cinco"].index(m.group(1))
     m = re.search(r"\b(?:el|la)\s+(\d)\b(?!\s*" + _UNIDAD + ")", texto_norm)
     if ref["indice"] is None and ref["id"] is None and m:
         ref["indice"] = int(m.group(1)) - 1

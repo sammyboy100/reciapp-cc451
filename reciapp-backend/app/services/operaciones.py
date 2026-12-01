@@ -100,6 +100,13 @@ def confirmar_entrega(db: Session, solicitud_id: int, ciudadano: Usuario) -> tup
     if not evidencias:
         raise OperacionError(400, "No hay evidencia registrada para confirmar")
     total = sum(e.eco_creditos for e in evidencias)
+    # Bono del nivel del vecino (Brote +5 %, Árbol +10 %…) calculado con lo que ya tenía reciclado
+    from app.crud import crud_perfil
+    from app.services import impacto
+    previos = sum(x["cantidad_kg"] for x in crud_perfil.solicitudes_completadas(db, ciudadano.id, "ciudadano"))
+    bono = impacto.nivel_para(previos)["bono"]
+    if bono:
+        total = round(total * (1 + bono), 2)
     actualizado = crud_user.sumar_eco_creditos(db, ciudadano.id, total)
     s = crud_solicitud.marcar_estado(db, s, "completada")
     manager.notify_from_thread(s.ciudadano_id, {

@@ -25,14 +25,20 @@ export default function BarraPWA() {
 
   return (
     <>
+      {/* Sin conexión: aviso discreto arriba. Todo sigue funcionando; lo que se haga se guarda y se envía solo al volver */}
       {!online && (
-        <div role="status" style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--orange)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, textAlign: "center", padding: "8px 16px" }}>
-          Sin conexión · Puedes ver lo que ya cargaste; tus acciones se enviarán al volver la red.{pendientes > 0 && ` (${pendientes} en cola)`}
+        <div style={{ position: "fixed", bottom: 18, left: 0, right: 0, zIndex: 90, display: "flex", justifyContent: "center", padding: "0 12px", pointerEvents: "none" }}>
+          <div role="status" className="pop" style={{ pointerEvents: "auto", display: "flex", alignItems: "center", gap: 10, maxWidth: 560, background: "var(--ink)", color: "#fff", borderRadius: 999, padding: "8px 16px 8px 10px", boxShadow: "0 12px 28px -14px rgba(0,0,0,.6)", fontFamily: "var(--sans)", fontSize: 13.5 }}>
+            <span style={{ width: 28, height: 28, borderRadius: "50%", background: "oklch(1 0 0 / 0.14)", display: "grid", placeItems: "center", flexShrink: 0 }}><Icon name="wifiOff" size={15} stroke="#fff" /></span>
+            <span><strong>Sin conexión.</strong> Puedes seguir usando ReciApp: lo guardamos y lo enviamos solo al volver{pendientes ? ` · ${pendientes} por enviar` : ""}.</span>
+          </div>
         </div>
       )}
       {online && pendientes > 0 && (
-        <div role="status" style={{ position: "sticky", top: 0, zIndex: 60, background: "var(--blue)", color: "#fff", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, textAlign: "center", padding: "8px 16px" }}>
-          Enviando {pendientes} acción{pendientes > 1 ? "es" : ""} guardada{pendientes > 1 ? "s" : ""} sin conexión…
+        <div style={{ position: "fixed", bottom: 18, left: 0, right: 0, zIndex: 90, display: "flex", justifyContent: "center", padding: "0 12px", pointerEvents: "none" }}>
+          <div role="status" style={{ display: "flex", alignItems: "center", gap: 8, background: "var(--green)", color: "#fff", borderRadius: 999, padding: "8px 16px", boxShadow: "0 12px 28px -14px rgba(0,0,0,.5)", fontFamily: "var(--sans)", fontWeight: 600, fontSize: 13.5 }}>
+            <Icon name="cloudUp" size={16} stroke="#fff" />Volvió la conexión · enviando {pendientes} {pendientes === 1 ? "pendiente" : "pendientes"}…
+          </div>
         </div>
       )}
       {evento && !oculto && (

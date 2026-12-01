@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
-import PanelConfirmacion from "../components/ConfirmacionRecoleccion/PanelConfirmacion";
 import { Icon, PageHead, StatusBadge, Avatar, PrimaryButton, GhostButton, PieVecinos } from "../components/ui/Primitivos";
 import { MAT } from "../lib/datos";
-import { listarSolicitudes, confirmarSolicitud } from "../api/solicitudes";
+import { solicitudesGuardadas } from "../lib/colaOffline";
+import { listarSolicitudes } from "../api/solicitudes";
 import { useWebSocket } from "../hooks/useWebSocket";
 
 const FILTROS = [
@@ -17,10 +17,13 @@ const FILTROS = [
 ];
 const ACTIVOS = ["pendiente", "asignada", "en_camino"];
 
-function SolicitudCard({ s, onConfirm, onTrack }) {
+function SolicitudCard({ s, onConfirm, onTrack, onAbrir }) {
   const [hover, setHover] = useState(false);
+  const parar = (fn) => (e) => { e.stopPropagation(); fn(); };
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ background: "var(--cream-card)", border: "1.5px solid " + (hover ? "var(--green-soft)" : "var(--line)"), borderRadius: 20, padding: "18px 20px", boxShadow: hover ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.5)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", transition: "border-color .15s, box-shadow .15s" }}>
+    <div className="sol-card" role="link" tabIndex={0} aria-label={`Ver detalle: ${s.tipos.map((t) => MAT[t]?.label).join(", ")}, ${s.kg} kg`}
+      onClick={onAbrir} onKeyDown={(e) => { if (e.key === "Enter") onAbrir(); }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ background: "var(--cream-card)", border: "1.5px solid " + (hover ? "var(--green-soft)" : "var(--line)"), borderRadius: 20, padding: "18px 20px", boxShadow: hover ? "0 12px 26px -16px oklch(0.3 0.04 130 / 0.5)" : "0 1px 2px rgba(34,48,31,.05), 0 12px 28px -20px rgba(34,48,31,.3)", transition: "border-color .15s, box-shadow .15s" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "flex-start", justifyContent: "space-between" }}>
         <div style={{ display: "flex", gap: 14, minWidth: 0, flex: "1 1 auto" }}>
           <div style={{ display: "flex", flexShrink: 0 }}>
@@ -31,6 +34,8 @@ function SolicitudCard({ s, onConfirm, onTrack }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
               <span style={{ fontFamily: "var(--serif)", fontSize: 19, color: "var(--ink)" }}>{s.tipos.map((t) => MAT[t]?.label).join(", ")}</span>
+              {s.local && <span title="Se enviará sola cuando vuelva la conexión" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 11.5, color: "var(--ink)", background: "var(--cream)", border: "1px dashed var(--ink-soft)", borderRadius: 999, padding: "3px 9px" }}><Icon name="wifiOff" size={12} stroke="var(--ink)" />Se enviará al volver la conexión</span>}
+              {s.fotos > 0 && <span title={`${s.fotos} foto(s)`} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: "var(--sans)", fontSize: 12, color: "var(--ink-soft)" }}><Icon name="camera" size={14} stroke="var(--ink-soft)" />{s.fotos}</span>}
 
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 7, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)" }}>
@@ -40,7 +45,10 @@ function SolicitudCard({ s, onConfirm, onTrack }) {
             </div>
           </div>
         </div>
-        <StatusBadge estado={s.estado} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <StatusBadge estado={s.estado} />
+          <Icon name="chevronRight" size={18} stroke={hover ? "var(--green-deep)" : "var(--ink-soft)"} />
+        </div>
       </div>
 
       {(s.reciclador && s.reciclador !== "—") || s.estado === "pendiente_confirmacion" || s.estado === "en_camino" ? (
@@ -52,8 +60,8 @@ function SolicitudCard({ s, onConfirm, onTrack }) {
             </>}
           </div>
           <div style={{ display: "flex", gap: 9 }}>
-            {s.estado === "en_camino" && <GhostButton onClick={onTrack}><Icon name="gps" size={16} stroke="var(--green-deep)" />Seguir en vivo</GhostButton>}
-            {s.estado === "pendiente_confirmacion" && <PrimaryButton type="button" size="sm" onClick={onConfirm}><Icon name="check" size={17} stroke="#fff" />Confirmar recepción</PrimaryButton>}
+            {s.estado === "en_camino" && <GhostButton onClick={parar(onTrack)}><Icon name="gps" size={16} stroke="var(--green-deep)" />Seguir en vivo</GhostButton>}
+            {s.estado === "pendiente_confirmacion" && <PrimaryButton type="button" size="sm" onClick={parar(onConfirm)}><Icon name="check" size={17} stroke="#fff" />Confirmar recepción</PrimaryButton>}
           </div>
         </div>
       ) : null}
@@ -65,7 +73,6 @@ export default function MisSolicitudes() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [filtro, setFiltro] = useState("todas");
-  const [conf, setConf] = useState(null);
   const [lista, setLista] = useState([]);
   const [loading, setLoading] = useState(true);
   const notifRef = useRef([]);
@@ -82,23 +89,25 @@ export default function MisSolicitudes() {
   }, []);
 
   useEffect(() => {
+    // normaliza shape de la API al shape del diseño
+    const normalizar = (s) => ({
+      id: s.numero_seguimiento || s.id,
+      tipos: [s.tipo_residuo],
+      kg: s.cantidad_kg,
+      fecha: s.fecha_recoleccion,
+      franja: s.franja_horaria,
+      direccion: s.direccion,
+      estado: s.estado,
+      reciclador: s.reciclador_nombre || "—",
+      fotos: (s.fotos || []).length,
+      local: !!s._local,
+      _raw: s,
+    });
+    // Lo que se pidió sin red aparece igual que el resto, como «pendiente», hasta que se envía solo
+    const guardadas = () => solicitudesGuardadas().map(normalizar);
     listarSolicitudes()
-      .then((data) => {
-        // normaliza shape de la API al shape del diseño
-        const normalizado = data.map((s) => ({
-          id: s.numero_seguimiento || s.id,
-          tipos: [s.tipo_residuo],
-          kg: s.cantidad_kg,
-          fecha: s.fecha_recoleccion,
-          franja: s.franja_horaria,
-          direccion: s.direccion,
-          estado: s.estado,
-          reciclador: s.reciclador_nombre || "—",
-          _raw: s,
-        }));
-        setLista(normalizado);
-      })
-      .catch(() => {})
+      .then((data) => setLista([...guardadas(), ...data.map(normalizar)]))
+      .catch(() => setLista(guardadas()))
       .finally(() => setLoading(false));
   }, [recarga]);
 
@@ -114,14 +123,6 @@ export default function MisSolicitudes() {
   }, []);
 
   useWebSocket(handleWsMessage, !loading);
-
-  const confirmar = async (sol) => {
-    try {
-      await confirmarSolicitud(sol._raw?.id || sol.id);
-    } catch { /* optimistic update igual */ }
-    setLista((l) => l.map((s) => s.id === sol.id ? { ...s, estado: "completada" } : s));
-    setConf(null);
-  };
 
   const filtered = lista.filter((s) =>
     filtro === "todas" ? true : filtro === "activas" ? ACTIVOS.includes(s.estado) : s.estado === filtro);
@@ -159,7 +160,8 @@ export default function MisSolicitudes() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {filtered.map((s) => (
-              <SolicitudCard key={s.id} s={s} onConfirm={() => setConf(s)}
+              <SolicitudCard key={s.id} s={s} onConfirm={() => navigate(`/ciudadano/solicitudes/${s._raw?.id || s.id}`)}
+                onAbrir={() => navigate(`/ciudadano/solicitudes/${s._raw?.id || s.id}`)}
                 onTrack={() => navigate(`/ciudadano/solicitudes/${s._raw?.id || s.id}/seguimiento`)} />
             ))}
           </div>
@@ -167,7 +169,6 @@ export default function MisSolicitudes() {
       </main>
       <PieVecinos>Cada recojo suma para tu barrio</PieVecinos>
 
-      <PanelConfirmacion open={!!conf} solicitud={conf?._raw || conf} onClose={() => setConf(null)} onConfirm={() => confirmar(conf)} />
     </div>
   );
 }

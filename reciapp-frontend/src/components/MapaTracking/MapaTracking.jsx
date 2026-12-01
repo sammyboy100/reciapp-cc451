@@ -114,8 +114,8 @@ export default function MapaTracking() {
     <div className="rk-pagina" style={{ minHeight: "100vh" }}>
       <Navbar user={userName} role="ciudadano" onLogout={logout} />
       <main className="screen" style={{ maxWidth: 980, width: "100%", margin: "0 auto", padding: "clamp(20px, 3vw, 32px) clamp(16px, 4vw, 36px) 60px" }}>
-        <button type="button" onClick={() => navigate("/ciudadano/solicitudes")} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", cursor: "pointer", fontFamily: "var(--sans)", fontWeight: 600, fontSize: 14.5, color: "var(--ink-soft)", padding: "6px 0", marginBottom: 12 }}>
-          <Icon name="chevronLeft" size={18} stroke="var(--ink-soft)" />Volver a mis solicitudes
+        <button type="button" onClick={() => navigate(`/ciudadano/solicitudes/${id}`)} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", cursor: "pointer", fontFamily: "var(--sans)", fontWeight: 600, fontSize: 14.5, color: "var(--ink-soft)", padding: "6px 0", marginBottom: 12 }}>
+          <Icon name="chevronLeft" size={18} stroke="var(--ink-soft)" />Volver al detalle del recojo
         </button>
 
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)", gap: 22, alignItems: "start" }} className="track-grid">

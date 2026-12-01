@@ -1,10 +1,11 @@
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// El backend se sirve por el mismo dominio que el frontend (proxy), así un solo
-// túnel (trycloudflare, ngrok…) basta para que otros usen la app desde internet.
-// En Docker el backend es el servicio "api" (BACKEND_URL=http://api:8000).
+// Configuración del backend
 const BACKEND = process.env.BACKEND_URL || "http://127.0.0.1:8000";
+
+// Proxy para conectar el frontend con el backend
 const proxy = {
   "/api": { target: BACKEND, changeOrigin: true },
   "/auth/": { target: BACKEND, changeOrigin: true },
@@ -12,8 +13,38 @@ const proxy = {
   "/ws": { target: BACKEND, changeOrigin: true, ws: true },
 };
 
+// Hosts permitidos para Docker y túneles externos
+const TUNELES = [
+  "web",
+  "localhost",
+  ".trycloudflare.com",
+  ".lhr.life",
+  ".localhost.run",
+  ".pinggy.link",
+  ".pinggy-free.link",
+  ".pinggy.net",
+  ".pinggy.online",
+  ".serveo.net",
+  ".serveousercontent.com",
+  ".loca.lt",
+];
+
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5173, proxy, allowedHosts: [".trycloudflare.com"] },
-  preview: { port: 4173, proxy, allowedHosts: [".trycloudflare.com"] },
+
+  // Entorno de desarrollo
+  server: {
+    host: "0.0.0.0",
+    port: 5173,
+    proxy,
+    allowedHosts: TUNELES,
+  },
+
+  // Entorno de previsualización en Docker
+  preview: {
+    host: "0.0.0.0",
+    port: 4173,
+    proxy,
+    allowedHosts: TUNELES,
+  },
 });

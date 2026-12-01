@@ -57,6 +57,7 @@ def seed(reset: bool = False) -> None:
         if db.query(Usuario).count() and not reset:
             print("La base ya tiene datos. Usa --reset para recargar.")
             seed_pc4(db)
+            seed_pc5(db)
             return
 
         # ── Usuarios ─────────────────────────────────────────────
@@ -163,6 +164,7 @@ def seed(reset: bool = False) -> None:
 
         db.commit()
         seed_pc4(db)
+        seed_pc5(db)
         print(f"Datos simulados cargados: {len(ids)} usuarios, "
               f"{db.query(Solicitud).count()} solicitudes, {db.query(Sala).count()} salas.")
         print(f"Contraseña de todas las cuentas: {cfg['contrasena_comun']}")
@@ -207,6 +209,39 @@ def seed_pc4(db) -> None:
         lucia.eco_creditos -= 120
         db.add(Canje(usuario_id=lucia.id, recompensa_id="bolsa-reutilizable", recompensa_nombre="Bolsa reutilizable ReciApp",
                      creditos=120, codigo="RC-7A3F-0C21", estado="usado", fecha=ahora - timedelta(days=9)))
+    db.commit()
+
+
+def seed_pc5(db) -> None:
+    """Reseñas de los recicladores y detalles extra en recojos activos. Idempotente."""
+    import random
+    from app.models.pc5 import Calificacion, SolicitudExtra
+    from app.services.detalle_solicitud import ETIQUETAS
+    rnd = random.Random(451)
+    comentarios = [
+        "Llegó a la hora y fue muy amable.", "Me ayudó a bajar las cajas, gracias.", "Todo perfecto, lo recomiendo.",
+        "Muy respetuoso, dejó la vereda limpia.", "Avisó cuando estaba cerca.", None,
+        "Rápido y ordenado.", "Excelente trato con mi mamá.", "Un poco tarde, pero avisó.",
+    ]
+    if not db.query(Calificacion).count():
+        for sol in db.query(Solicitud).filter(Solicitud.estado == "completada", Solicitud.reciclador_id.isnot(None)).order_by(Solicitud.id).all():
+            if rnd.random() < 0.15:
+                continue    # algunos vecinos no califican
+            estrellas = rnd.choices([5, 4, 3], weights=[70, 24, 6])[0]
+            etiquetas = rnd.sample(ETIQUETAS, k=rnd.randint(1, 3)) if estrellas >= 4 else []
+            comentario = comentarios[-1] if estrellas == 3 else rnd.choice(comentarios[:-1])
+            db.add(Calificacion(solicitud_id=sol.id, ciudadano_id=sol.ciudadano_id, reciclador_id=sol.reciclador_id,
+                                estrellas=estrellas, comentario=comentario, etiquetas=",".join(etiquetas),
+                                fecha=sol.fecha_actualizacion or sol.fecha_creacion))
+    if not db.query(SolicitudExtra).count():
+        ejemplos = [
+            ("Las cajas están en la cochera, toque el timbre del 2do piso.", "Casa verde con reja negra", "ayuda_carga,llamar_al_llegar"),
+            ("Son botellas ya aplastadas en dos sacos.", "Frente al parque", "separado"),
+            ("No tengo bolsas, por favor traiga un saco.", "Al lado de la bodega", "traer_bolsas"),
+        ]
+        activas = db.query(Solicitud).filter(Solicitud.estado.in_(["pendiente", "asignada", "en_camino"])).order_by(Solicitud.id).all()
+        for sol, (obs, ref, ops) in zip(activas, ejemplos):
+            db.add(SolicitudExtra(solicitud_id=sol.id, observaciones=obs, referencia=ref, opciones=ops, fotos=""))
     db.commit()
 
 

@@ -7,7 +7,7 @@ import { Icon } from "../ui/Primitivos";
 import { recciPose } from "../Reci/ReciMascota";
 import { getImpacto } from "../../api/perfil";
 
-const PLANTA = { Semilla: "🌰", Brote: "🌱", "Árbol": "🌳", Bosque: "🌲🌳🌲" };
+const PLANTA = { Semilla: "🌰", Brote: "🌱", "Árbol": "🌳", Bosque: "🌲", "Guardián verde": "🛡️", "Héroe del barrio": "🦸", "Leyenda ReciApp": "👑" };
 
 export default function TarjetaImpacto({ creditos = 0, canje = true }) {
   const [imp, setImp] = useState(null);
@@ -31,6 +31,7 @@ export default function TarjetaImpacto({ creditos = 0, canje = true }) {
       </div>
       <p style={{ position: "relative", fontFamily: "var(--sans)", fontSize: 12.5, margin: "7px 0 16px", color: "#fff" }}>
         {n.siguiente ? <>Te faltan <strong>{n.kg_para_siguiente} kg</strong> para ser {n.siguiente}.</> : "¡Llegaste al nivel máximo!"}
+        {canje && <button type="button" onClick={() => navigate("/ciudadano/niveles")} style={{ marginLeft: 10, background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12.5, color: "#fff", textDecoration: "underline", textUnderlineOffset: 3 }}>Ver todos los niveles y premios</button>}
       </p>
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 8 }}>
         {[[imp.kg_total, 1, "kg reciclados", "weight"], [imp.co2_evitado_kg, 1, "kg CO₂ evitado*", "leaf"], [imp.arboles_equivalentes, 1, "árboles / año*", "home"], [creditos, 0, "eco-créditos", "star"]].map(([v, d, l, ic]) => (

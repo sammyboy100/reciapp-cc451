@@ -27,6 +27,9 @@ from app.models.evidencia import Evidencia
 from app.models.pc4 import Canje, Notificacion
 from app.models.solicitud import Solicitud
 from app.models.user import Usuario
+from app.crud import crud_perfil
+from app.models.pc5 import Correo
+from app.services import correo as correo_svc
 from app.services import impacto
 from app.services.notificaciones import registrar
 
@@ -60,9 +63,31 @@ def _canje_out(c: Canje) -> dict:
             "codigo": c.codigo, "estado": c.estado, "fecha": c.fecha.isoformat() if c.fecha else None}
 
 
-@router.get("/recompensas", tags=["Canje de eco-créditos"], summary="Catálogo de recompensas y saldo del usuario")
-def listar_recompensas(user: Usuario = Depends(get_current_user)):
-    return {"saldo": round(user.eco_creditos or 0, 2), "recompensas": catalogo()}
+def _nivel_de(db: Session, user: Usuario) -> dict:
+    return impacto.calcular(crud_perfil.solicitudes_completadas(db, user.id, user.rol))
+
+
+def _con_bloqueo(r: dict, i_usuario: int) -> dict:
+    i_req = impacto.nivel_indice(r.get("nivel_minimo"))
+    return {**r, "nivel_indice": i_req, "bloqueada": i_req > i_usuario, "exclusiva": i_req > 0}
+
+
+@router.get("/recompensas", tags=["Canje de eco-créditos"], summary="Catálogo de recompensas, saldo y nivel del usuario")
+def listar_recompensas(user: Usuario = Depends(get_current_user), db: Session = Depends(get_db)):
+    imp = _nivel_de(db, user)
+    i = imp["nivel"]["indice"]
+    return {"saldo": round(user.eco_creditos or 0, 2), "nivel": imp["nivel"], "kg_total": imp["kg_total"],
+            "recompensas": [_con_bloqueo(r, i) for r in catalogo()]}
+
+
+@router.get("/niveles", tags=["Canje de eco-créditos"], summary="Tabla de niveles con lo que falta para cada uno")
+def niveles(user: Usuario = Depends(get_current_user), db: Session = Depends(get_db)):
+    imp = _nivel_de(db, user)
+    tabla = impacto.tabla_niveles(imp["kg_total"])
+    for n in tabla:
+        n["premios"] = [{"id": r["id"], "nombre": r["nombre"], "creditos": r["creditos"]}
+                        for r in catalogo() if r.get("nivel_minimo") == n["nombre"] and n["indice"] > 0]
+    return {"kg_total": imp["kg_total"], "nivel": imp["nivel"], "niveles": tabla}
 
 
 @router.get("/canjes", tags=["Canje de eco-créditos"], summary="Mis canjes con su código")
@@ -71,11 +96,14 @@ def mis_canjes(user: Usuario = Depends(get_current_user), db: Session = Depends(
     return [_canje_out(c) for c in q.all()]
 
 
-@router.post("/canjes", tags=["Canje de eco-créditos"], status_code=201, summary="Canjear eco-créditos por una recompensa")
+@router.post("/canjes", tags=["Canje de eco-créditos"], status_code=201, summary="Canjear eco-créditos; el código llega al correo")
 def canjear(data: CanjeIn, user: Usuario = Depends(require_role("ciudadano")), db: Session = Depends(get_db)):
     r = next((x for x in catalogo() if x["id"] == data.recompensa_id), None)
     if not r:
         raise HTTPException(status_code=404, detail="Esa recompensa no existe")
+    imp = _nivel_de(db, user)
+    if _con_bloqueo(r, imp["nivel"]["indice"])["bloqueada"]:
+        raise HTTPException(status_code=403, detail=f"Este premio es exclusivo del nivel {r['nivel_minimo']}. ¡Sigue reciclando!")
     saldo = user.eco_creditos or 0
     if saldo < r["creditos"]:
         raise HTTPException(status_code=400, detail=f"Te faltan {r['creditos'] - saldo:g} eco-créditos para esta recompensa")
@@ -85,8 +113,35 @@ def canjear(data: CanjeIn, user: Usuario = Depends(require_role("ciudadano")), d
     db.add(c)
     db.commit()
     db.refresh(c)
-    registrar(user.id, f"Canjeaste: {r['nombre']}", f"Tu código es {codigo}. Muéstralo al aliado o a tu reciclador.", "/ciudadano/canje", tipo="canje", db=db)
-    return {**_canje_out(c), "saldo": user.eco_creditos}
+    html, texto = correo_svc.plantilla_canje(user.nombre.split(" ")[0], r["nombre"], r.get("aliado", "ReciApp"), codigo,
+                                             r["creditos"], user.eco_creditos, r.get("instrucciones", "Muestra este código al aliado."))
+    mail = correo_svc.enviar(db, user, f"Tu canje en ReciApp: {r['nombre']}", html, texto)
+    registrar(user.id, f"Canjeaste: {r['nombre']}", f"Te enviamos el código {codigo} a tu correo.", "/correos", tipo="canje", db=db)
+    return {**_canje_out(c), "saldo": user.eco_creditos,
+            "correo": {"id": mail.id, "para": correo_svc.enmascarar(user.correo), "asunto": mail.asunto, "estado": mail.estado}}
+
+
+# ── Correos enviados (comprobantes) ───────────────────────────────────────────
+
+def _correo_out(c: Correo, con_html: bool = False) -> dict:
+    out = {"id": c.id, "para": c.para, "asunto": c.asunto, "estado": c.estado, "fecha": c.fecha.isoformat() if c.fecha else None}
+    if con_html:
+        out["html"] = c.html
+    return out
+
+
+@router.get("/correos", tags=["Canje de eco-créditos"], summary="Correos que ReciApp me envió")
+def mis_correos(user: Usuario = Depends(get_current_user), db: Session = Depends(get_db)):
+    q = db.query(Correo).filter(Correo.usuario_id == user.id).order_by(Correo.id.desc()).limit(50)
+    return [_correo_out(c) for c in q.all()]
+
+
+@router.get("/correos/{correo_id}", tags=["Canje de eco-créditos"], summary="Ver un correo")
+def ver_correo(correo_id: int, user: Usuario = Depends(get_current_user), db: Session = Depends(get_db)):
+    c = db.query(Correo).filter(Correo.id == correo_id, Correo.usuario_id == user.id).first()
+    if not c:
+        raise HTTPException(status_code=404, detail="Correo no encontrado")
+    return _correo_out(c, con_html=True)
 
 
 # ── Centros de acopio (HU-25) ─────────────────────────────────────────────────

@@ -16,7 +16,8 @@ import { useFeedback } from "../../context/FeedbackContext";
 import { useVoz, mensajeErrorVoz } from "../../hooks/useVoz";
 import { useConfetti } from "../ui/useConfetti";
 import { chatAsistente } from "../../api/asistente";
-import { enviarOEncolar } from "../../lib/colaOffline";
+import { enviarOEncolar, esErrorDeRed } from "../../lib/colaOffline";
+import { responderSinConexion } from "../../lib/reciSinConexion";
 import { getMe } from "../../api/users";
 import { MAT, FRANJAS } from "../../lib/datos";
 
@@ -188,22 +189,17 @@ export default function AsistenteReci() {
         franja_horaria: b.franja_horaria || "manana", direccion: b.direccion, latitud: b.latitud, longitud: b.longitud,
         canal, duracion_seg: inicioRef.current ? Math.round((Date.now() - inicioRef.current) / 1000) : null,
       }, `Recojo de ${b.cantidad_kg} kg`);
-      if (r.encolada) {
-        setBorrador(null);
-        const txt = "No hay señal, pero guardé tu pedido. Lo envío solito apenas vuelva la conexión.";
-        setMsgs((m) => [...m, { rol: "assistant", texto: txt }]);
-        avisar("Pedido guardado sin conexión", "animo");
-        if (pref.lectura_automatica || canal === "voz") voz.hablar(txt);
-        return;
-      }
+      // Si no había red, el recojo quedó guardado y se envía solo cuando vuelva (lib/colaOffline.js)
       setBorrador(null);
       setCelebrar(true);
       burst();
-      const fin = `¡Listo, ${nombre}! Tu recojo quedó programado. Gracias por reciclar 💚`;
+      const fin = r.encolada
+        ? `¡Listo, ${nombre}! Estás sin conexión, así que guardé tu recojo en el celular. Lo envío solito apenas vuelva el internet 💚`
+        : `¡Listo, ${nombre}! Tu recojo quedó programado. Gracias por reciclar 💚`;
       setMsgs((m) => [...m, { rol: "assistant", texto: fin }]);
-      avisar("Solicitud creada por voz", "exito");
+      avisar("Solicitud creada", "exito");
       if (pref.lectura_automatica || canal === "voz") voz.hablar(fin);
-      refrescar();
+      if (!r.encolada) refrescar();
       setTimeout(() => setCelebrar(false), 3200);
     } catch {
       registrar("error", { contexto: "crear_por_voz" });
@@ -253,13 +249,25 @@ export default function AsistenteReci() {
       if (r.emocion_detectada === "frustracion") refrescar();
       if (pref.lectura_automatica || canal === "voz") voz.hablar(r.respuesta, { velocidad: r.velocidad_voz });
       ejecutarAccion(r, canal);
-    } catch {
-      registrar("error", { contexto: "asistente" });
-      setMsgs((m) => [...m, { rol: "assistant", texto: "No logré conectarme. Revisa tu internet; mientras tanto puedes usar los botones de la app." }]);
+    } catch (err) {
+      if (esErrorDeRed(err)) {
+        // Sin red: Reci sigue respondiendo en el teléfono y el pedido se guarda para enviarse solo
+        const r = responderSinConexion(limpio, borrador, perfil);
+        setSugerencias(r.sugerencias);
+        setBorrador(r.accion.tipo === "crear_solicitud" || r.accion.tipo === "cancelar_borrador" ? null : r.borrador);
+        if (r.respuesta) {
+          setMsgs((m) => [...m, { rol: "assistant", texto: r.respuesta, accion: r.accion }]);
+          if (pref.lectura_automatica || canal === "voz") voz.hablar(r.respuesta);
+        }
+        if (r.accion.tipo === "crear_solicitud") crearDesdeBorrador(r.accion.borrador, canal);
+      } else {
+        registrar("error", { contexto: "asistente" });
+        setMsgs((m) => [...m, { rol: "assistant", texto: "Uy, algo salió mal de mi lado. Vuelve a intentarlo en un momento o usa los botones de la app." }]);
+      }
     } finally {
       setPensando(false);
     }
-  }, [borrador, ejecutarAccion, memoria, msgs, pref.lectura_automatica, refrescar, registrar, voz]);
+  }, [borrador, crearDesdeBorrador, ejecutarAccion, memoria, msgs, perfil, pref.lectura_automatica, refrescar, registrar, voz]);
 
   const dictar = async () => {
     if (voz.escuchando) { voz.detener(); return; }
@@ -350,7 +358,7 @@ export default function AsistenteReci() {
                   )}
                   {m.accion?.ruta && ["solicitud_actualizada", "ganancias", "ninguna"].includes(m.accion.tipo) && (
                     <button type="button" onClick={() => { navigate(m.accion.ruta); setAbierto(false); }} style={{ marginTop: 6, border: "none", background: "transparent", color: "var(--green-deep)", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 13.5, cursor: "pointer", padding: "2px 4px" }}>
-                      {m.accion.ruta === "/reciclador" ? "Ver la ruta" : m.accion.ruta === "/reciclador/ganancias" ? "Ver el detalle" : m.accion.ruta === "/ciudadano/canje" ? "Ver recompensas" : "Abrir"} →
+                      {m.accion.ruta === "/reciclador" ? "Ver la ruta" : m.accion.ruta === "/reciclador/ganancias" ? "Ver el detalle" : m.accion.ruta === "/ciudadano/canje" ? "Ver recompensas" : m.accion.ruta === "/ciudadano/centros" ? "Ver centros de acopio" : "Abrir"} →
                     </button>
                   )}
                 </div>

@@ -5,8 +5,12 @@
  * - API: network-first; los GET exitosos se guardan para verlos offline.
  * - Teselas del mapa: cache-first con límite.
  */
-const VERSION = "reciapp-v4";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/bolsas.png", "/pie-basura.png", "/icons/icon-192.png", "/icons/icon-512.png"];
+const VERSION = "reciapp-v6";
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
+  // Recci y sus expresiones principales: el asistente se ve igual sin conexión
+  "/reciapp/expresiones/recci-feliz.webp", "/reciapp/expresiones/recci-sorprendido.webp", "/reciapp/expresiones/recci-pensativo.webp",
+  "/reciapp/expresiones/recci-muy-feliz.webp", "/reciapp/expresiones/recci-emocionado.webp", "/reciapp/expresiones/recci-guinando.webp",
+  "/reciapp/expresiones/recci-preocupado.webp", "/reciapp/poses/recci-mostrando-app.webp", "/reciapp/poses/recci-celebrando.webp"];
 const API_HOSTS_PATHS = ["/api/", "/auth/"];
 
 self.addEventListener("install", (e) => {
@@ -33,8 +37,14 @@ self.addEventListener("fetch", (e) => {
   if (url.protocol === "ws:" || url.protocol === "wss:") return;
 
   // Navegación SPA
+  // Cada visita con red guarda el index.html más reciente, para que sin red abra la versión actual
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).catch(() => caches.match("/index.html")));
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) { const copia = res.clone(); caches.open(VERSION + "-shell").then((c) => c.put("/index.html", copia)); }
+        return res;
+      }).catch(() => caches.match("/index.html"))
+    );
     return;
   }
 

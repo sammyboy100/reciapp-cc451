@@ -11,7 +11,7 @@ import app.models  # noqa: F401 — registra todos los modelos en Base.metadata
 from app.api.v1 import auth, users, solicitudes, evidencias, ws
 from app.api.v1 import ruteo as ruteo_api
 from app.api.v1 import asistente, jornadas, perfil, salas, usabilidad
-from app.api.v1 import pc4
+from app.api.v1 import pc4, pc5
 from app.services.ruteo import _init_grafo as _init_ruteo
 from app.websockets.manager import manager
 
@@ -41,6 +41,7 @@ app.include_router(salas.router, prefix="/api/salas", tags=["Salas colaborativas
 app.include_router(jornadas.router, prefix="/api/salas", tags=["Jornadas de recojo compartidas"])
 app.include_router(usabilidad.router, prefix="/api/usabilidad", tags=["Evaluación de usabilidad"])
 app.include_router(pc4.router, prefix="/api")
+app.include_router(pc5.router, prefix="/api")
 app.include_router(ws.router, tags=["WebSocket"])
 
 
@@ -64,6 +65,7 @@ async def startup():
 
 import os as _os
 _os.makedirs("uploads/evidencias", exist_ok=True)
+_os.makedirs("uploads/solicitudes", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 

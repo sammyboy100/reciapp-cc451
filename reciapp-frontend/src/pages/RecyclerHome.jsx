@@ -4,6 +4,7 @@ import { Icon, PageHead, Avatar, GhostButton, PieVecinos } from "../components/u
 import TarjetaSolicitudEntrante from "../components/PanelReciclador/TarjetaSolicitudEntrante";
 import TarjetaSolicitudDisponible from "../components/PanelReciclador/TarjetaSolicitudDisponible";
 import FormularioEvidencia from "../components/PanelReciclador/FormularioEvidencia";
+import ExtrasRecojo from "../components/PanelReciclador/ExtrasRecojo";
 import MapaNavegacion from "../components/MapaNavegacion/MapaNavegacion";
 import { useAuth } from "../context/AuthContext";
 import { useWebSocket } from "../hooks/useWebSocket";
@@ -195,6 +196,7 @@ export default function RecyclerHome() {
                     <Icon name="clock" size={15} stroke="#fff" />ETA {activaDisplay.eta || "—"}
                   </span>
                 </div>
+                {activa && <ExtrasRecojo s={activa._raw} />}
                 <div style={{ display: "flex", gap: 9, marginTop: 14 }}>
                   <GhostButton onClick={() => {}}><Icon name="phone" size={16} stroke="var(--ink-soft)" />Llamar</GhostButton>
                   <GhostButton onClick={() => {}}><Icon name="gps" size={16} stroke="var(--ink-soft)" />Abrir GPS</GhostButton>

@@ -17,13 +17,13 @@ def _texto(msg: dict) -> tuple[str, str, str] | None:
     """Traduce un evento de WebSocket a (título, cuerpo, enlace). None = no se guarda."""
     t = msg.get("tipo")
     if t == "solicitud_asignada":
-        return "Tu solicitud tiene reciclador", "Un reciclador fue asignado a tu recojo. Te avisamos cuando salga.", "/ciudadano/solicitudes"
+        return "Tu solicitud tiene reciclador", "Un reciclador fue asignado a tu recojo. Te avisamos cuando salga.", f"/ciudadano/solicitudes/{msg.get('solicitud_id')}"
     if t == "solicitud_en_camino":
-        return "Tu reciclador va en camino", "Puedes seguirlo en el mapa en tiempo real.", f"/ciudadano/solicitudes/{msg.get('solicitud_id')}/seguimiento"
+        return "Tu reciclador va en camino", "Puedes seguirlo en el mapa en tiempo real.", f"/ciudadano/solicitudes/{msg.get('solicitud_id')}"
     if t == "solicitud_reasignando":
         return "Buscamos otro reciclador", "El reciclador asignado no pudo ir. Ya estamos buscando a otro.", "/ciudadano/solicitudes"
     if t == "evidencia_registrada":
-        return "Confirma tu recojo", "El reciclador registró la foto y el peso. Confírmalo para recibir tus eco-créditos.", "/ciudadano/solicitudes"
+        return "Confirma tu recojo", "El reciclador registró la foto y el peso. Confírmalo para recibir tus eco-créditos.", f"/ciudadano/solicitudes/{msg.get('solicitud_id')}"
     if t == "eco_creditos_acreditados":
         c = msg.get("eco_creditos") or 0
         return f"Recibiste {c:g} eco-créditos", "Ya puedes canjearlos por recompensas.", "/ciudadano/canje"

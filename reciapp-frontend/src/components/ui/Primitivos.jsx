@@ -11,7 +11,7 @@ import {
   Activity, Apple, ArrowRight, FileText, Footprints, Gauge, Hand, MessageCircle, Smile, Waves, Bell, CalendarDays, Camera, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, Contrast, Cylinder,
   Eye, House, Leaf, LocateFixed, LogOut, Map as MapIcon, MapPin, Mic, Milk, Minus, Newspaper, Package, Pencil, Phone, Plus,
   Power, Recycle, Search, Settings, ShieldCheck, Smartphone, Sparkles, Star, TriangleAlert, Trophy, Truck, Type, Upload, User,
-  Volume2, Wallet, Weight, Wine, X,
+  Volume2, Wallet, Weight, Wine, X, Lock, Mail, ImagePlus, ShoppingBag, Award, Navigation, Crown, Gift, Info, Bike, Quote, ThumbsUp, WifiOff, CloudUpload, Languages,
 } from "lucide-react";
 
 /* ---------- Sistema de iconos ----------
@@ -25,6 +25,8 @@ const ICONOS = {
   plus: Plus, minus: Minus, power: Power, settings: Settings, trophy: Trophy, search: Search, home: House,
   mic: Mic, volume: Volume2, eye: Eye, type: Type, contrast: Contrast, sparkles: Sparkles, wallet: Wallet,
   gauge: Gauge, chat: MessageCircle, smile: Smile, hand: Hand, activity: Activity, footprints: Footprints, file: FileText, motion: Waves,
+  lock: Lock, mail: Mail, image: ImagePlus, bag: ShoppingBag, award: Award, navigation: Navigation, crown: Crown, gift: Gift,
+  info: Info, bike: Bike, quote: Quote, thumbsUp: ThumbsUp, wifiOff: WifiOff, cloudUp: CloudUpload, idiomas: Languages,
   // materiales
   plastico: Milk, papel: Newspaper, carton: Package, vidrio: Wine, metal: Cylinder, organico: Apple, electronicos: Smartphone,
 };

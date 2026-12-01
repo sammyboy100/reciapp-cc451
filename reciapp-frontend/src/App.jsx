@@ -16,6 +16,9 @@ import RecyclerHome   from "./pages/RecyclerHome";
 import AdminHome      from "./pages/AdminHome";
 import NotFound       from "./pages/NotFound";
 import MapaTracking   from "./components/MapaTracking/MapaTracking";
+import DetalleSolicitud from "./pages/DetalleSolicitud";
+import Niveles        from "./pages/Niveles";
+import Correos        from "./pages/Correos";
 import Salas          from "./pages/Salas";
 import SalaDetalle    from "./pages/SalaDetalle";
 import AsistenteReci  from "./components/Reci/AsistenteReci";
@@ -63,6 +66,9 @@ export default function App() {
         </Route>
       <Route path="/ciudadano"           element={<ProtectedRoute roles={["ciudadano"]}><CitizenHome /></ProtectedRoute>} />
       <Route path="/ciudadano/solicitudes" element={<ProtectedRoute roles={["ciudadano"]}><MisSolicitudes /></ProtectedRoute>} />
+      <Route path="/ciudadano/solicitudes/:id" element={<ProtectedRoute roles={["ciudadano"]}><DetalleSolicitud /></ProtectedRoute>} />
+      <Route path="/ciudadano/niveles"   element={<ProtectedRoute roles={["ciudadano"]}><Niveles /></ProtectedRoute>} />
+      <Route path="/correos"             element={<ProtectedRoute><Correos /></ProtectedRoute>} />
       <Route path="/ciudadano/solicitudes/:id/seguimiento" element={<ProtectedRoute roles={["ciudadano"]}><MapaTracking /></ProtectedRoute>} />
       <Route path="/reciclador"          element={<ProtectedRoute roles={["reciclador"]}><RecyclerHome /></ProtectedRoute>} />
       <Route path="/admin"               element={<ProtectedRoute roles={["admin"]}><AdminHome /></ProtectedRoute>} />

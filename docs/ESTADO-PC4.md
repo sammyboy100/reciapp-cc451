@@ -21,6 +21,14 @@ Además: **recuperar contraseña** con código de 6 dígitos (`/recuperar`), **t
 - **Nuevo endpoint:** `PUT /api/solicitudes/{id}/cancelar` (ciudadano; solo si está pendiente o asignada).
 - **Pruebas:** 93 pasan (20 nuevas en `tests/test_asistente_ordenes.py`). La precisión del NLU no cambió: 98,3 % en desarrollo y 80 % en el conjunto de prueba.
 
+### Actualización: funciona sin conexión, sin que el usuario lo note (RF-28)
+
+- Si no hay red, crear una solicitud (formulario o Reci), mensajes de sala, cancelar y confirmar entregas se **guardan en el teléfono** y se envían solos al volver la red: con el evento `online`, al volver a la app y cada 20 s mientras quede algo pendiente (`src/lib/colaOffline.js`).
+- **No hay avisos de «sin conexión»:** el pedido guardado se ve en «Mis solicitudes» como cualquier otro («Pendiente») y la pantalla de éxito es la misma. Al enviarse, solo aparece «Tu solicitud ya está con los recicladores de tu zona».
+- **Reci responde sin servidor** para programar recojos: entiende material, kilos, día y franja en el propio teléfono (`src/lib/reciSinConexion.js`) y usa la dirección de siempre.
+- El service worker (`public/sw.js`, v5) guarda el `index.html` más reciente y las imágenes de Recci, para que la app abra igual sin red.
+- Probado de punta a punta en un navegador automático: pedido por chat sin red → aparece en la lista → al volver la red llega al servidor y la cola queda vacía.
+
 ## Módulos
 
 | Módulo | PC3 | PC4 | Notas |

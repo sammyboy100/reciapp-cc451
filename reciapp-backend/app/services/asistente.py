@@ -29,7 +29,8 @@ from app.services import perfil_adaptativo as pa
 INTENCIONES = {"crear_solicitud", "ver_solicitudes", "seguimiento", "salas", "impacto", "disponibles",
                "perfil", "como_reciclar", "confirmar", "cancelar", "saludo", "despedida", "ayuda", "emocion", "desconocido",
                # órdenes que Reci ejecuta (PC4)
-               "confirmar_entrega", "cancelar_solicitud", "aceptar_pedido", "rechazar_pedido", "ganancias", "canje"}
+               "confirmar_entrega", "cancelar_solicitud", "aceptar_pedido", "rechazar_pedido", "ganancias", "canje",
+               "no_reciclable"}
 INTENCIONES_ORDEN = nlu.COMANDOS | {"ver_solicitudes", "disponibles"}
 MATERIALES = set(nlu.SINONIMOS_MATERIAL)
 FRANJAS = {"manana": "en la mañana", "tarde": "en la tarde", "noche": "en la noche"}
@@ -262,6 +263,16 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
         intencion = forzar["intencion"]
     if usuario.rol == "ciudadano":
         intencion = {"aceptar_pedido": "confirmar", "rechazar_pedido": "cancelar", "ganancias": "impacto"}.get(intencion, intencion)
+    # Respuesta a «¿Cuál cancelo/acepto…?»: «el dos», «el de plástico» sigue la misma orden,
+    # aunque la frase no repita el verbo (antes se leía como un pedido nuevo)
+    esperando = ctx.get("esperando")
+    if esperando in nlu.COMANDOS and local["intencion"] not in nlu.COMANDOS and not forzar:
+        r = nlu.extraer_referencia(texto_norm)
+        if (r["indice"] is not None or r["id"] or r["materiales"] or r.get("copia") or r["kg"] is not None
+                or r["ultimo"] or r["deictico"]):
+            intencion = esperando
+            if usuario.rol == "ciudadano" and esperando in ("aceptar_pedido", "rechazar_pedido"):
+                intencion = local["intencion"]
     # «cancela eso» mientras arma un pedido nuevo = descartar el borrador, no cancelar uno existente
     if intencion == "cancelar_solicitud" and borrador_actual and not forzar:
         r = nlu.extraer_referencia(texto_norm)
@@ -274,6 +285,16 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
         orden = {"texto": "Ok, no hago nada. Todo queda como estaba.", "accion": {"tipo": "ninguna"}, "contexto": {}}
     elif intencion in INTENCIONES_ORDEN:
         orden = ordenes.ejecutar(db, usuario, intencion, texto_norm, ctx)
+
+    # Algo que ReciApp no recoge («una bomba atómica», «jeringas», «un sofá»): responder con
+    # sentido en vez de pedir el material como si fuera un pedido normal
+    if orden is None and intencion in ("crear_solicitud", "desconocido", "como_reciclar"):
+        nr = nlu.no_reciclable(texto_norm)
+        if nr:
+            intencion = "no_reciclable"
+            orden = {"texto": _texto_no_reciclable(nr), "contexto": {},
+                     "accion": {"tipo": "ninguna", "ruta": "/ciudadano/centros"} if nr["tipo"] == "peligroso_domestico" and usuario.rol == "ciudadano"
+                     else {"tipo": "ninguna"}}
 
     # 2) Slots: local como base, LLM los mejora, el borrador previo rellena
     slots = {k: v for k, v in local["slots"].items() if v not in (None, [])}
@@ -374,6 +395,28 @@ def responder(db: Session, usuario: Usuario, mensaje: str, canal: str = "texto",
         "uso_respaldo": uso_respaldo,
         "latencia_ms": resp.latencia_ms,
     }
+
+
+def _texto_no_reciclable(nr: dict) -> str:
+    obj = nr["objeto"]
+    if nr["tipo"] == "peligro":
+        return ("Eso no se recicla con ReciApp 😅. Si de verdad encontraste algo así, no lo toques, aléjate "
+                "y llama a la Policía al 105.")
+    if nr["tipo"] == "seres":
+        return "Ja, a las personas y a las mascotas no las reciclamos 😄. ¿Tienes plástico, papel, cartón o vidrio?"
+    if nr["tipo"] == "peligroso_domestico":
+        plural = obj.endswith("s")
+        fem = obj.rstrip("s").endswith("a")
+        art = ("Las" if fem else "Los") if plural else ("La" if fem else "El")
+        pron = ("las" if fem else "los") if plural else ("la" if fem else "lo")
+        es = "son residuos peligrosos" if plural else "es un residuo peligroso"
+        return (f"{art} {obj} no {pron} puede recoger un reciclador: {es}. No {pron} mezcles con la basura; "
+                "pregunta en tu municipalidad por el punto de residuos peligrosos. Si quieres, te muestro los centros de acopio.")
+    if nr["tipo"] == "voluminoso":
+        return ("Eso es muy grande para un reciclador. Para desmonte, llantas o muebles, la municipalidad tiene un "
+                "recojo especial de residuos voluminosos.")
+    return (f"No reconozco «{obj}» como material reciclable. Puedo programar recojos de plástico, papel, cartón, "
+            "vidrio, metal, orgánico o electrónicos. ¿Tienes alguno de esos?")
 
 
 def _sugerencias(intencion: str, rol: str, deriv: dict, accion: dict | None = None) -> list[str]:

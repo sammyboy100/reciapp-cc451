@@ -131,7 +131,6 @@ export default function SalaDetalle() {
       if (r.encolada) {
         // Se muestra al instante como pendiente; se envía solo al volver la red
         setSala((s) => ({ ...s, mensajes: [...s.mensajes, { id: "pend-" + Date.now(), sala_id: salaId, usuario_id: user?.id, autor: user?.nombre, tipo, contenido: c, reacciones: {}, pendiente: true }] }));
-        avisar("Sin conexión: tu mensaje se enviará al volver la red", "animo");
         return;
       }
       const m = r.data;

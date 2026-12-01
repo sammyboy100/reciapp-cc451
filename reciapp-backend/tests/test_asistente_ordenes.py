@@ -129,11 +129,12 @@ def test_ciudadano_confirma_entrega(client):
     db.add(Evidencia(solicitud_id=s.id, reciclador_id=juan.id, peso_kg=3, tipo_residuo="metal", eco_creditos=30, foto_url="/uploads/x.jpg"))
     db.commit()
     db.close()
-    antes = client.get("/api/recompensas", headers=h).json()["saldo"]
+    rec = client.get("/api/recompensas", headers=h).json()
+    antes, bono = rec["saldo"], rec["nivel"]["bono"]   # el nivel del vecino suma un bono
     r = _chat(client, h, "ya me recogieron")
     assert r["accion"]["tipo"] == "solicitud_actualizada" and r["accion"].get("celebrar")
     assert client.get(f"/api/solicitudes/{nueva['id']}", headers=h).json()["estado"] == "completada"
-    assert client.get("/api/recompensas", headers=h).json()["saldo"] == pytest.approx(antes + 30)
+    assert client.get("/api/recompensas", headers=h).json()["saldo"] == pytest.approx(antes + 30 * (1 + bono))
 
 
 def test_no_ejecuta_ordenes_de_otro_rol(client):
@@ -181,3 +182,43 @@ def test_cancelar_no_se_confunde_con_pedir(client):
     r2 = _chat(client, h, "cancela el de plástico", lista["contexto"])
     assert r2["accion"]["tipo"] == "lista_solicitudes"
     assert client.get(f"/api/solicitudes/{b['id']}", headers=h).json()["estado"] == "pendiente"
+
+
+def test_responder_cual_sigue_la_misma_orden(client):
+    """Caso real: «cancela ese pedido» → «¿Cuál cancelo?» → «El dos, 7 kg de plástico» preparaba un pedido nuevo."""
+    h = _h(client, "rosa@reciapp.pe")
+    base = {"franja_horaria": "tarde", "direccion": "Jr. Los Pinos 3", "latitud": -11.86, "longitud": -77.07, "tipo_residuo": "plastico", "cantidad_kg": 7}
+    client.post("/api/solicitudes", headers=h, json={**base, "fecha_recoleccion": "2030-03-01"})
+    client.post("/api/solicitudes", headers=h, json={**base, "fecha_recoleccion": "2030-03-02"})
+    r = _chat(client, h, "Quiero cancelar ese pedido.")
+    assert r["accion"]["tipo"] == "lista_solicitudes" and r["contexto"].get("esperando") == "cancelar_solicitud"
+    segundo = r["accion"]["items"][1]["id"]
+    r2 = _chat(client, h, "El dos 7 kg de plástico.", r["contexto"])
+    assert r2["intencion"] == "cancelar_solicitud"
+    assert r2["accion"]["tipo"] == "pedir_confirmacion" and r2["contexto"]["pendiente"]["id"] == segundo
+    # Lo «esperando» dura un solo turno: un pedido nuevo después sigue siendo un pedido nuevo
+    r3 = _chat(client, h, "quiero reciclar 3 kilos de papel mañana", {})
+    assert r3["intencion"] == "crear_solicitud"
+
+
+@pytest.mark.parametrize("frase,tipo", [
+    ("Quiero reciclar una bomba atómica.", "peligro"),
+    ("quiero reciclar unas jeringas", "peligroso_domestico"),
+    ("quiero reciclar un sofá", "voluminoso"),
+    ("quiero reciclar a mi suegra", "seres"),
+    ("quiero reciclar unos zapatos mañana", "desconocido"),
+])
+def test_detecta_lo_que_no_se_recicla(frase, tipo):
+    assert nlu.no_reciclable(nlu.normalizar(frase))["tipo"] == tipo
+
+
+@pytest.mark.parametrize("frase", ["quiero reciclar plástico", "quiero reciclar 3 kilos de botellas", "quiero reciclar algo", "quiero reciclar"])
+def test_no_estorba_pedidos_normales(frase):
+    assert nlu.no_reciclable(nlu.normalizar(frase)) is None
+
+
+def test_reci_no_arma_pedido_con_una_bomba(client):
+    r = _chat(client, _h(client, "lucia@reciapp.pe"), "Quiero reciclar una bomba atómica.")
+    assert r["intencion"] == "no_reciclable"
+    assert "105" in r["respuesta"] and "¡Excelente!" not in r["respuesta"]
+    assert not r.get("borrador")

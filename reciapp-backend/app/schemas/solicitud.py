@@ -39,6 +39,11 @@ class SolicitudCreate(BaseModel):
     # Telemetría opcional para la personalización continua (no se guarda en la solicitud)
     canal: str | None = None            # tactil | voz
     duracion_seg: float | None = None   # tiempo que tomó completar el asistente
+    # Detalles extra para el reciclador (se guardan en solicitud_extras)
+    observaciones: str | None = None
+    referencia: str | None = None
+    opciones: list[str] | None = None   # ayuda_carga, traer_bolsas, voluminoso, piso_alto, llamar_al_llegar, separado
+    fotos: list[str] | None = None      # imágenes en data URL (base64), máx. 6
 
     @field_validator("cantidad_kg")
     @classmethod
@@ -81,3 +86,14 @@ class SolicitudOut(BaseModel):
     fecha_asignacion: datetime | None
     fecha_creacion: datetime | None
     fecha_actualizacion: datetime | None
+
+
+class SolicitudListaOut(SolicitudOut):
+    """Salida de las listas: se completa con app.services.detalle_solicitud.enriquecer."""
+    reciclador_nombre: str | None = None
+    observaciones: str | None = None
+    referencia: str | None = None
+    opciones: list[str] = []
+    fotos: list[str] = []
+    mi_calificacion: int | None = None
+    ciudadano_nombre: str | None = None

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Icon, Avatar } from "../ui/Primitivos";
 import { MAT } from "../../lib/datos";
+import ExtrasRecojo from "./ExtrasRecojo";
 import Temporizador from "./Temporizador";
 
 export default function TarjetaSolicitudEntrante({ s, onAceptar, onRechazar }) {
@@ -33,6 +34,7 @@ export default function TarjetaSolicitudEntrante({ s, onAceptar, onRechazar }) {
         ))}
       </div>
       <p style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink-soft)", margin: "12px 0 0" }}><Icon name="pin" size={15} stroke="var(--ink-soft)" />{s.direccion}</p>
+      <ExtrasRecojo s={s._raw || s} />
 
       {estado === "resuelta" ? (
         <div className="screen" style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--sans)", fontWeight: 600, fontSize: 14, color: "var(--green-deep)" }}><Icon name="check" size={17} stroke="var(--green-deep)" />Solicitud aceptada — revisa tu ruta activa.</div>

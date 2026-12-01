@@ -208,3 +208,13 @@ h1, h2, h3, h4 { font-weight: 400; }
   .pedir-card { grid-template-columns: 1fr !important; }
   .pedir-card .pedir-mapa { margin: 0 10px 10px !important; min-height: 180px !important; }
 }
+
+/* Detalle del recojo */
+.det-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 880px) { .det-grid { grid-template-columns: 1fr; } }
+@keyframes rkPulso { 0% { box-shadow: 0 0 0 0 oklch(0.66 0.15 142 / 0.45); } 100% { box-shadow: 0 0 0 10px oklch(0.66 0.15 142 / 0); } }
+@media (prefers-reduced-motion: no-preference) { .rk-pulso { animation: rkPulso 1.6s ease-out infinite; } }
+.sol-card { cursor: pointer; }
+.sol-card:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+/* Tabla de niveles */
+.niv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }

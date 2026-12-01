@@ -5,13 +5,13 @@ import { useAuth } from "../../context/AuthContext";
 import { usePerfil } from "../../context/PerfilContext";
 import { useFeedback } from "../../context/FeedbackContext";
 import { useWebSocket } from "../../hooks/useWebSocket";
-import { sincronizar } from "../../lib/colaOffline";
+import { sincronizar, leerCola } from "../../lib/colaOffline";
 import { notificar } from "../../lib/notificaciones";
 
 const AVISOS = {
-  solicitud_asignada: () => ["Tu recojo fue aceptado 🙌", "Un reciclador tomó tu solicitud.", "/ciudadano/solicitudes"],
-  solicitud_en_camino: () => ["Tu reciclador va en camino 🚲", "Toca para verlo en el mapa.", "/ciudadano/solicitudes"],
-  evidencia_registrada: () => ["Confirma tu entrega", "El reciclador registró la evidencia.", "/ciudadano/solicitudes"],
+  solicitud_asignada: (m) => ["Tu recojo fue aceptado 🙌", "Un reciclador tomó tu solicitud.", `/ciudadano/solicitudes/${m.solicitud_id}`],
+  solicitud_en_camino: (m) => ["Tu reciclador va en camino 🚲", "Toca para verlo en el mapa.", `/ciudadano/solicitudes/${m.solicitud_id}`],
+  evidencia_registrada: (m) => ["Confirma tu entrega", "El reciclador registró la evidencia.", `/ciudadano/solicitudes/${m.solicitud_id}`],
   eco_creditos_acreditados: (m) => ["¡Eco-créditos recibidos! 🌱", `Sumaste ${m.eco_creditos ?? ""} eco-créditos.`, "/perfil"],
   solicitud_disponible: () => ["Nueva solicitud cerca", "Hay un recojo disponible para tomar.", "/reciclador"],
   sala_jornada: (m) => ["Novedades en tu sala 📅", "Hay cambios en una jornada de recojo.", `/salas/${m.sala_id}`],
@@ -25,17 +25,22 @@ export default function SincronizadorGlobal() {
   const { avisar } = useFeedback();
   const activas = perfil.preferencias?.notificaciones;
 
+  // Lo guardado sin red se envía solo: al volver la conexión, al volver a la app y cada 20 s
+  // mientras quede algo pendiente (navigator.onLine no siempre es fiable). Sin hablar de «conexión».
   const enviarPendientes = useCallback(async () => {
     const r = await sincronizar();
-    if (r.enviadas) avisar(r.enviadas === 1 ? "Volvió la conexión: se envió tu acción pendiente" : `Volvió la conexión: se enviaron ${r.enviadas} acciones pendientes`, "exito", 4500);
-    if (r.descartadas) avisar(`${r.descartadas} acción(es) no se pudieron enviar`, "error", 4500);
+    if (r.solicitudes) avisar(r.solicitudes === 1 ? "Tu solicitud ya está con los recicladores de tu zona" : `Tus ${r.solicitudes} solicitudes ya están con los recicladores de tu zona`, "exito", 4500);
+    if (r.descartadas) avisar("Una acción no se pudo completar. Revísala en Mis solicitudes.", "error", 5000);
   }, [avisar]);
 
   useEffect(() => {
     if (!user) return undefined;
     enviarPendientes();
+    const t = setInterval(() => { if (leerCola().length) enviarPendientes(); }, 20000);
+    const alVolver = () => { if (document.visibilityState === "visible") enviarPendientes(); };
     window.addEventListener("online", enviarPendientes);
-    return () => window.removeEventListener("online", enviarPendientes);
+    document.addEventListener("visibilitychange", alVolver);
+    return () => { clearInterval(t); window.removeEventListener("online", enviarPendientes); document.removeEventListener("visibilitychange", alVolver); };
   }, [user, enviarPendientes]);
 
   const onMsg = useCallback((m) => {

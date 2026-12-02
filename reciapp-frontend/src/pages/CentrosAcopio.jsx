@@ -95,9 +95,9 @@ export default function CentrosAcopio() {
             <div style={{ height: 460, borderRadius: 22, overflow: "hidden", border: "1px solid var(--line)", boxShadow: "var(--sombra)" }}>
               <MapContainer center={origen} zoom={14} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                <Marker position={origen} icon={casa} />
+                <Marker position={origen} icon={casa} title="Tu dirección" />
                 {lista.map((c) => (
-                  <Marker key={c.id} position={[c.latitud, c.longitud]} icon={pin(c.id === activo)} eventHandlers={{ click: () => setActivo(c.id) }}>
+                  <Marker key={c.id} position={[c.latitud, c.longitud]} icon={pin(c.id === activo)} title={c.nombre} eventHandlers={{ click: () => setActivo(c.id) }}>
                     <Popup><strong>{c.nombre}</strong><br />{c.horario}</Popup>
                   </Marker>
                 ))}

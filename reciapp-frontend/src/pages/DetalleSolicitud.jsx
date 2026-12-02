@@ -24,7 +24,7 @@ const titulo = { fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, lette
 const pinCasa = L.divIcon({ className: "", iconSize: [38, 38], iconAnchor: [19, 36],
   html: '<div style="width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1f7a1f;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)"><svg style="transform:rotate(45deg)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>' });
 const pinReciclador = (foto) => L.divIcon({ className: "", iconSize: [50, 50], iconAnchor: [25, 25],
-  html: `<div style="width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:#e7f3e2;overflow:hidden;box-shadow:0 0 0 4px rgba(51,134,44,.35),0 8px 18px -6px rgba(0,0,0,.5)"><img src="${foto}" style="width:100%;height:130%;object-fit:cover;object-position:top"/></div>` });
+  html: `<div style="width:50px;height:50px;border-radius:50%;border:3px solid #fff;background:#e7f3e2;overflow:hidden;box-shadow:0 0 0 4px rgba(51,134,44,.35),0 8px 18px -6px rgba(0,0,0,.5)"><img src="${foto}" alt="Tu reciclador" style="width:100%;height:130%;object-fit:cover;object-position:top"/></div>` });
 
 function Seguir({ punto }) {
   const map = useMap();
@@ -73,8 +73,8 @@ function EstadoEnVivo({ d, posVivo, etaVivo, onConfirmar, confirmando }) {
         <div style={{ height: 300 }}>
           <MapContainer center={pos || destino || [-11.87, -77.07]} zoom={15} style={{ height: "100%", width: "100%" }} zoomControl={false} attributionControl={false}>
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {destino && <Marker position={destino} icon={pinCasa} />}
-            {pos && <Marker position={pos} icon={pinReciclador(d.reciclador?.foto || "/reciapp/npcs/npc-reciclador.webp")} />}
+            {destino && <Marker position={destino} icon={pinCasa} title="Tu casa" interactive={false} keyboard={false} />}
+            {pos && <Marker position={pos} icon={pinReciclador(d.reciclador?.foto || "/reciapp/npcs/npc-reciclador.webp")} title="Tu reciclador" interactive={false} keyboard={false} />}
             {pos && destino && <Polyline positions={[pos, destino]} pathOptions={{ color: "#1f7a1f", weight: 4, dashArray: "2 9", lineCap: "round" }} />}
             {pos && <Seguir punto={pos} />}
           </MapContainer>

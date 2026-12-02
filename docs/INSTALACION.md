@@ -5,12 +5,14 @@ Requisitos mínimos: una laptop convencional (4 GB de RAM) con **Python 3.11 o s
 ## 1. Con Docker (recomendado)
 
 ```bash
+git clone https://github.com/sammyboy100/reciapp-cc451.git
+cd reciapp-cc451
 docker compose up --build
 ```
 | Servicio | URL |
 |---|---|
-| App (PWA) | http://localhost:4173 |
-| API + Swagger | http://localhost:8000/docs |
+| App (PWA) | http://localhost:4180 |
+| API + Swagger | http://localhost:8010/docs |
 | PostgreSQL | interno (`db:5432`) |
 
 La primera vez, la API ejecuta `python -m app.seed` y carga los **datos simulados**. Para empezar de cero: `docker compose down -v`.

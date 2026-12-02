@@ -15,6 +15,21 @@ Herramienta: axe-core inyectado con Playwright en 9 pantallas reales de la app c
 | Métricas admin | 10 | 0 |
 | **Total** | **160** | **1** |
 
+## PC4: pantallas nuevas (01/12/2026)
+
+Se repitió la auditoría en las 9 pantallas anteriores y se agregaron 10 pantallas nuevas (`python auditoria_axe.py axe.min.js axe-pc4.json --pc4`).
+
+| Pantalla nueva | Primera medición | Tras corregir |
+|---|---|---|
+| Detalle del recojo | 4 | 0 |
+| Niveles | 3 | 0 |
+| Centros de acopio | 6 | 0 |
+| Panel admin | 2 | 0 |
+| Canje · Mis correos · Notificaciones · Ganancias · Inicio público · Recuperar contraseña | 0 | 0 |
+| **Total (19 pantallas)** | **16 nuevos + 1 anterior** | **1** |
+
+Correcciones: los marcadores del mapa tienen nombre accesible (`title`) y la foto del reciclador tiene `alt`; las estrellas usan `role="img"` con su `aria-label`; el dorado de «Premios exclusivos» y el rosa de «Rechazar» se oscurecieron hasta 4,5:1. Sigue el mismo nodo exento del panel del reciclador (botón inactivo).
+
 ## Qué se corrigió
 
 - **Contraste de color (1.4.3):** el verde de marca pasó de `oklch(0.66 0.15 142)` (2,9:1 con texto blanco) a `oklch(0.55 0.15 142)` (4,6:1). Naranja, rosa y azul se oscurecieron al mismo nivel. Los tonos claros de texto sobre verde se reemplazaron por blanco.

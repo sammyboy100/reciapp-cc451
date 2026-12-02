@@ -1,4 +1,0 @@
-Respaldo antes de agregar el hero animado (30/11/2026).
-Para deshacer: copia src\App.jsx de esta carpeta sobre reciapp-frontend\src\App.jsx
-y borra src\pages\Landing.jsx, src\components\ui\ReciCrowdHero.jsx y public\peeps\.
-hero-reciapp.tgz es solo el paquete de transferencia; puedes borrarlo.

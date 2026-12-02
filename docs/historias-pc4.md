@@ -62,6 +62,54 @@ Código: `app/services/asistente_ordenes.py`, `app/services/operaciones.py` (las
 
 Código: `src/components/Tutorial/TutorialRecci.jsx` y las marcas `data-tour` en cada página.
 
+## HU-31 · Ver mi recojo en vivo y a qué hora llega
+**Como** ciudadana (Lucía), **quiero** tocar mi solicitud y ver dónde está el reciclador, cuánto falta y a qué hora llegaría, **para** organizarme sin estar pendiente de la puerta. *(Must · RF-38)*
+
+- **CA1.** Dado que mi recojo está pendiente o asignado, cuando abro el detalle, entonces veo una ventana de una hora («Llegaría entre 14:00 y 15:00 aprox.») dentro de la franja que elegí.
+- **CA2.** Dado que el reciclador va en camino, cuando abro el detalle, entonces veo el mapa con su foto avanzando, los minutos que faltan y la hora de llegada; si no comparte su GPS, la pantalla dice «Ubicación aproximada».
+- **CA3.** Dado que el estado cambia, cuando tengo el detalle abierto, entonces la línea de tiempo se actualiza sola (WebSocket).
+
+Código: `app/services/detalle_solicitud.py` (estimar_llegada, linea_tiempo), `app/api/v1/pc5.py`, `src/pages/DetalleSolicitud.jsx`. Pruebas: `test_solicitud_con_extras_y_fotos`, `test_en_camino_tiene_hora_estimada`.
+
+## HU-32 · Conocer a mi reciclador y calificarlo
+**Como** ciudadana (Rosa), **quiero** ver la foto, las estrellas, las reseñas y el vehículo de quien viene a mi casa, y calificarlo al terminar, **para** sentirme segura y ayudar a otros vecinos a elegir. *(Should · RF-39)*
+
+- **CA1.** Dado que mi recojo tiene reciclador, cuando veo el detalle, entonces aparece su foto, calificación, número de recojos, años reciclando, vehículo y los botones Llamar y Mensaje.
+- **CA2.** Dado que toco «Ver perfil», cuando se abre su ficha, entonces veo la distribución de estrellas, lo que más destacan los vecinos y sus reseñas.
+- **CA3.** Dado que confirmé la entrega, cuando lo califico con 1 a 5 estrellas, etiquetas y un comentario, entonces queda guardado una sola vez y el reciclador recibe el aviso.
+
+Código: `detalle_solicitud.perfil_reciclador`, `pc5.py` (calificar, perfil), `src/components/Detalle/PerfilReciclador.jsx`. Pruebas: `test_perfil_reciclador_con_resenas`, `test_calificar_una_sola_vez`.
+
+## HU-33 · Contarle al reciclador qué necesito
+**Como** ciudadano (Miguel, usuario de silla de ruedas), **quiero** subir fotos de lo que voy a reciclar e indicar si necesito ayuda para cargar, si debe traer bolsas o si está en un piso alto, **para** que venga preparado. *(Must · RF-40)*
+
+- **CA1.** Dado que estoy en el último paso de la solicitud, cuando abro «Agregar fotos y detalles», entonces puedo subir hasta 4 fotos, marcar opciones y escribir observaciones y una referencia.
+- **CA2.** Dado que envié la solicitud, cuando un reciclador ve las disponibles, entonces ve mis opciones, observaciones y fotos.
+- **CA3.** Dado que mi recojo sigue activo, cuando agrego más fotos desde el detalle, entonces se guardan y el reciclador asignado recibe un aviso.
+
+Código: `detalle_solicitud.guardar_extras/agregar_fotos`, `src/components/NuevaSolicitud/Paso4Confirmacion.jsx`, `src/components/PanelReciclador/ExtrasRecojo.jsx`. Prueba: `test_solicitud_con_extras_y_fotos`.
+
+## HU-34 · Recibir el comprobante de mi canje por correo
+**Como** ciudadana (Lucía), **quiero** que el código de lo que canjeé me llegue al correo, **para** tenerlo a mano al ir donde el aliado, sin depender del reciclador. *(Should · RF-41)*
+
+- **CA1.** Dado que canjeo una recompensa, cuando termina, entonces la app me dice a qué correo (enmascarado) envió el comprobante y me deja verlo.
+- **CA2.** Dado que entro a «Mis correos», cuando abro uno, entonces veo el comprobante con el código, cómo usarlo y mi saldo restante.
+- **CA3.** Dado que otra persona intenta abrir mi correo, cuando lo pide, entonces no lo encuentra.
+
+Código: `app/services/correo.py`, `pc4.py` (canjear, correos), `src/components/Detalle/VisorCorreo.jsx`, `src/pages/Correos.jsx`. Prueba: `test_canje_envia_correo_y_respeta_nivel`.
+
+## HU-35 · Saber cuánto me falta para el siguiente nivel y qué premios desbloqueo
+**Como** ciudadano (Carlos), **quiero** ver todos los niveles, cuánto me falta para cada uno y qué premios exclusivos da, **para** tener una meta clara y seguir reciclando. *(Should · RF-42)*
+
+- **CA1.** Dado que entro a Niveles, cuando carga, entonces veo los 7 niveles con su bono de eco-créditos, beneficios, premios exclusivos y los kilos que me faltan.
+- **CA2.** Dado que un premio es de un nivel mayor al mío, cuando lo veo en la tienda, entonces aparece con candado y la app no me deja canjearlo.
+- **CA3.** Dado que subí de nivel, cuando un reciclador confirma mi siguiente recojo, entonces recibo el bono de mi nivel en eco-créditos.
+
+Código: `app/services/impacto.py` (NIVELES, tabla_niveles), `pc4.py` (niveles, canjear), `operaciones.confirmar_entrega` (bono), `src/pages/Niveles.jsx`, `src/pages/Canje.jsx`. Pruebas: `test_niveles_crecen_con_bono`, `test_canje_envia_correo_y_respeta_nivel`, `test_ciudadano_confirma_entrega`.
+
+## Cambio sobre HU-20 · Saber que estoy sin conexión
+Tras la revisión del equipo, el modo sin conexión **sí avisa**: una barra discreta («Sin conexión. Puedes seguir usando ReciApp: lo guardamos y lo enviamos solo al volver»), la etiqueta «Se enviará al volver la conexión» en el pedido guardado y «Volvió la conexión · enviando…» al reconectar. Todo sigue funcionando igual (RF-28).
+
 ## Complementos (sin historia propia)
 - **Recuperar contraseña** (`/recuperar`): completa HU-01. Prueba `test_recuperar_y_restablecer`.
 - **Tutorial de primer uso con Recci**: apoya HU-05 y HU-10 (aprendizaje de la app).

@@ -5,7 +5,7 @@ Corpus: **80 frases** etiquetadas a mano (`reciapp-backend/datos_simulados/corpu
 | Conjunto | Precisión de intención | Precisión de slots |
 |---|---|---|
 | Desarrollo, versión 1 (antes de ajustar) | 93.3 % | 100.0 % |
-| Desarrollo, versión 2 (después de ajustar) | 100.0 % | 100.0 % |
+| Desarrollo, versión 2 (después de ajustar) | 98.3 % | 100.0 % |
 | **Prueba (generalización)** | **80.0 %** | **100.0 %** |
 
 La cifra que cuenta para el criterio de usabilidad (≥ 85 %) es la del conjunto de **prueba**.
@@ -14,7 +14,7 @@ La cifra que cuenta para el criterio de usabilidad (≥ 85 %) es la del conjunto
 
 | Métrica | Resultado | Meta (criterio de usabilidad) |
 |---|---|---|
-| Precisión de intención | **95.0 %** | ≥ 85 % |
+| Precisión de intención | **93.8 %** | ≥ 85 % |
 | Precisión de slots (60 slots) | **100.0 %** | — |
 
 ## Por intención
@@ -29,7 +29,7 @@ La cifra que cuenta para el criterio de usabilidad (≥ 85 %) es la del conjunto
 | despedida | 1/1 |
 | disponibles | 2/3 |
 | emocion | 4/4 |
-| impacto | 5/5 |
+| impacto | 4/5 |
 | perfil | 5/5 |
 | salas | 5/5 |
 | saludo | 3/3 |
@@ -38,6 +38,7 @@ La cifra que cuenta para el criterio de usabilidad (≥ 85 %) es la del conjunto
 
 ## Casos con error
 
+- #35 «cuántos eco créditos tengo» → esperada `impacto`, obtenida `canje`. *Cambio deliberado de la PC4: esa pregunta ahora muestra el saldo y la tienda de canje. La etiqueta del corpus se mantiene para no mover la medición.*
 - #67 «en qué va mi recojo, ya llegó?» → esperada `seguimiento`, obtenida `crear_solicitud`
 - #68 «dónde anda el que recoge» → esperada `seguimiento`, obtenida `crear_solicitud`
 - #76 «no, olvídalo» → esperada `cancelar`, obtenida `desconocido`

@@ -6,7 +6,7 @@ import { getPerfilReciclador } from "../../api/detalle";
 
 export function Estrellas({ valor = 0, size = 15, color = "var(--yellow)" }) {
   return (
-    <span aria-label={`${valor} de 5 estrellas`} style={{ display: "inline-flex", gap: 1 }}>
+    <span role="img" aria-label={`${valor} de 5 estrellas`} style={{ display: "inline-flex", gap: 1 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
           <defs><linearGradient id={`e${i}-${valor}`}><stop offset={`${Math.max(0, Math.min(1, valor - i + 1)) * 100}%`} stopColor={color} /><stop offset="0" stopColor="var(--line)" /></linearGradient></defs>

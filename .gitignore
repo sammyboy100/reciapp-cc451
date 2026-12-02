@@ -12,3 +12,7 @@ dist/
 *.db
 .env
 uploads/
+
+# Copias de seguridad locales (no se suben)
+_respaldo_antes_de_pc4/
+_respaldo*/

@@ -55,8 +55,8 @@ function RecicladorPendiente({ r, onResolve }) {
             <Icon name="check" size={19} stroke="#fff" />Aprobar
           </button>
           <button type="button" onClick={() => { setEstado("rechazado"); setTimeout(() => onResolve(r.id, "rechazado"), 700); }}
-            style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, color: "var(--pink)", background: "var(--cream)", border: "1.5px solid var(--line)", borderRadius: 999, padding: "11px 22px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 7 }}>
-            <Icon name="x" size={17} stroke="var(--pink)" />Rechazar
+            style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 15, color: "oklch(0.5 0.16 8)", background: "var(--cream)", border: "1.5px solid var(--line)", borderRadius: 999, padding: "11px 22px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 7 }}>
+            <Icon name="x" size={17} stroke="oklch(0.5 0.16 8)" />Rechazar
           </button>
         </div>
       ) : (

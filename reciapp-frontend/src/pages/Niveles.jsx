@@ -92,7 +92,7 @@ export default function Niveles() {
                       </ul>
                       {x.premios.length > 0 && (
                         <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--line)" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, letterSpacing: 0.6, textTransform: "uppercase", color: "#9a6c00" }}><Icon name="crown" size={14} stroke="#b07d00" />Premios exclusivos</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: "var(--sans)", fontWeight: 700, fontSize: 12, letterSpacing: 0.6, textTransform: "uppercase", color: "#7a5600" }}><Icon name="crown" size={14} stroke="#b07d00" />Premios exclusivos</div>
                           {x.premios.map((p) => <div key={p.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontFamily: "var(--sans)", fontSize: 13.5, color: "var(--ink)", marginTop: 6 }}><span>{p.nombre}</span><span style={{ color: "var(--ink-soft)", whiteSpace: "nowrap" }}>{fmt(p.creditos)} cr.</span></div>)}
                         </div>
                       )}

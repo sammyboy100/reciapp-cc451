@@ -1,8 +1,8 @@
 # ♻ ReciApp: reciclaje con voz, en comunidad
 
 **Curso:** CC451 Interacción Humano Computador · UNI · 2026-2
-**Entrega actual:** PC4, prototipo funcional al ~95 %: 25 de 25 pantallas ([estado](docs/ESTADO-PC4.md) · [historias nuevas](docs/historias-pc4.md))
-**Repositorio:** https://github.com/sebaswaton/PC2-IHC
+**Entrega actual:** PC4, prototipo funcional al 100 %: 31 pantallas, 35 historias de usuario, 112 pruebas ([estado](docs/ESTADO-PC4.md) · [historias nuevas](docs/historias-pc4.md) · [evidencias](docs/evidencias-pc4/))
+**Repositorio:** https://github.com/sammyboy100/reciapp-cc451
 **Equipo:** Sebastian Sergio Ninasivincha · Darcy Ortega Sullcaccori · Giordano Daniel Medrano Cangalaya · Erick Daniel Ortega Moran
 **Licencia:** [MIT](LICENSE)
 
@@ -22,6 +22,20 @@ ReciApp es una **PWA** que conecta a vecinos de Puente Piedra (Lima) con recicla
 | **Personalización continua** | Perfil persistente (JSON) que se actualiza con cada evento: materiales, franja y dirección habituales, **ritmo** (segundos por solicitud y por paso), **errores** (3 en 5 min se interpretan como frustración) y **emociones** declaradas o inferidas del texto. De ahí se derivan el tono del asistente, la velocidad de la voz, el nivel de guía y el autocompletado. | `app/services/perfil_adaptativo.py`, `src/context/PerfilContext.jsx`, `src/components/Perfil/PanelAccesibilidad.jsx` |
 | **Multiusuario** | **Salas** de barrio, condominio, colegio o empresa con código de invitación, meta común en kg, ranking, chat en tiempo real (WebSocket), reacciones, indicador "escribiendo…" y mensajes de logro automáticos cuando un miembro completa un recojo. | `app/api/v1/salas.py`, `app/services/salas.py`, `src/pages/Salas.jsx`, `src/pages/SalaDetalle.jsx` |
 | **Diseño emocional (Norman)** | **Visceral:** mascota Reci con 7 expresiones, starbursts y paleta cálida. **Conductual:** micro-interacciones (botones 3D, vibración háptica, sacudida ante errores, confeti, toasts). **Reflexivo:** nivel Semilla → Bosque, CO₂ evitado y árboles equivalentes, check-in "¿Cómo te sientes hoy?" y tono del asistente adaptado (empático, cálido, festivo…). | `src/components/Reci/ReciMascota.jsx`, `src/components/Emocion/*`, `src/styles/reciapp.css` |
+
+## Novedades de la PC4
+
+| Funcionalidad | Qué resuelve | Dónde |
+|---|---|---|
+| **Reci ejecuta órdenes** | «¿Qué pedidos tengo?», «acepta el primero», «cancela el de 7 kg de plástico», «ya me recogieron», «canjea el boleto». Pide confirmación antes de cancelar o gastar créditos y nunca adivina otro material | `app/services/asistente_ordenes.py`, `app/services/operaciones.py` |
+| **Detalle del recojo en vivo** | Mapa con la foto del reciclador, minutos y hora de llegada, línea de tiempo y ficha del reciclador con estrellas, reseñas y vehículo; calificación al terminar | `app/api/v1/pc5.py`, `src/pages/DetalleSolicitud.jsx` |
+| **Extras al pedir** | Fotos, ayuda para cargar, traer bolsas, piso alto, observaciones; el reciclador los ve antes de salir | `src/components/NuevaSolicitud/Paso4Confirmacion.jsx` |
+| **Canje con premios por nivel** | 7 niveles con bono de eco-créditos (+5 % a +30 %), premios exclusivos con candado y comprobante por correo | `app/api/v1/pc4.py`, `app/services/correo.py`, `src/pages/Niveles.jsx` |
+| **Tutorial con Recci** | La mascota camina hasta cada botón, lo señala y el botón funciona de verdad | `src/components/Tutorial/TutorialRecci.jsx` |
+| **Sin conexión** | Pedir (formulario o Reci), cancelar y confirmar sin red; aviso discreto y envío automático al volver | `src/lib/colaOffline.js`, `src/lib/reciSinConexion.js` |
+| **Centros de acopio, ganancias, avisos y reporte municipal** | Cierran el ciclo de cada actor del modelo de negocio | `src/pages/CentrosAcopio.jsx`, `Ganancias.jsx`, `Notificaciones.jsx`, `AdminHome.jsx` |
+
+Reporte de la PC4 (evidencia por historia, matriz de trazabilidad): `docs/Informe-Avance-PC4.docx` · Guion del video: `docs/Guion-Video-PC4.docx`.
 
 ## Novedades de la PC3
 
@@ -46,7 +60,7 @@ Evidencias (capturas y video de 77 s): [`docs/evidencias-pc3/`](docs/evidencias-
 │   ├── app/llm/            capa de abstracción LLM + NLU local
 │   ├── app/services/       asistente, perfil adaptativo, impacto, salas, ruteo, asignación
 │   ├── datos_simulados/    usuarios, solicitudes, salas, perfiles y fotos de evidencia (JSON/PNG)
-│   └── tests/              63 pruebas (pytest)
+│   └── tests/              112 pruebas (pytest)
 ├── reciapp-frontend/       React 18 + Vite (PWA)
 └── docs/
     ├── INSTALACION.md      guía de instalación (Docker, laptop sin Docker, celular)
@@ -58,15 +72,18 @@ Evidencias (capturas y video de 77 s): [`docs/evidencias-pc3/`](docs/evidencias-
     ├── Informe-Avance-PC2.docx
     ├── Informe-Avance-PC3.docx · Guion-Video-PC3.docx · ESTADO-PC3.md
     ├── evidencias-pc3/     capturas + video de la PC3 · accesibilidad/ · evaluacion-nlu.md
-    └── aportes/            mi-aporte-<nombre-apellido>.docx de cada integrante
+    ├── Informe-Avance-PC4.docx · Guion-Video-PC4.docx · ESTADO-PC4.md · historias-pc4.md
+    ├── evidencias-pc4/     37 capturas de la PC4 (escritorio y celular)
+    └── aportes/            mi-aporte-<nombre-apellido>.docx de cada integrante (aportes/pc4/: los de la PC4)
 ```
 
 ## Inicio rápido
 
 **Opción A: Docker (todo en un comando)**
 ```bash
+git clone https://github.com/sammyboy100/reciapp-cc451.git && cd reciapp-cc451
 docker compose up --build
-# Web: http://localhost:4173 · API/Swagger: http://localhost:8000/docs
+# Web: http://localhost:4180 · API/Swagger: http://localhost:8010/docs
 ```
 
 **Opción B: laptop sin Docker (SQLite)**
@@ -99,9 +116,17 @@ Los detalles (probar en el celular, instalar la PWA, cambiar de LLM) están en *
 | `carlos@reciapp.pe` | Ciudadano | Usuario experto y rápido (modo "experto") |
 | `ana@reciapp.pe` | Ciudadana | Docente, anfitriona de la "Brigada Verde" del colegio |
 | `juan.reciclador@reciapp.pe` | Reciclador | Aprobado, con solicitudes en camino |
+| `rosa.reciclador@reciapp.pe` · `pedro.reciclador@reciapp.pe` | Recicladores | Aprobados, con reseñas de vecinos |
+| `mateo.reciclador@reciapp.pe` · `carmen.reciclador@reciapp.pe` | Recicladores | Pendientes de validación (no pueden entrar hasta que el admin los apruebe) |
 | `admin@reciapp.pe` | Admin | Valida recicladores pendientes |
 
-### Para probar en 2 minutos
+### Para probar en 2 minutos (PC4)
+1. Entra como **lucia@reciapp.pe** → **Mis solicitudes** → toca el recojo «En camino»: verás al reciclador en el mapa, la hora de llegada y su perfil con reseñas.
+2. Abre **Habla con Reci** y escribe *«¿qué solicitudes tengo?»* y luego *«cancela el de 7 kg de plástico»*: Reci pide confirmación.
+3. **Canjear** → canjea el boleto del sorteo → **Ver correo**. Luego **Ver todos los niveles**.
+4. En otra ventana entra como **juan.reciclador@reciapp.pe** y dile a Reci *«¿qué pedidos tengo?»*.
+
+### Para probar en 2 minutos (PC2–PC3)
 1. Entra como **lucia@reciapp.pe**, toca **"Habla con Reci"** y di o escribe *"quiero reciclar 4 kilos de papel"*. Reci completa la franja y la dirección desde tu perfil ✨. Pulsa **Confirmar**.
 2. Escribe *"¿cuál es mi impacto?"*, *"letra más grande"* o *"estoy harto, no funciona"* y fíjate cómo cambian el tono y la mascota.
 3. Abre **Salas → Vecinos de Santa Rosa** en dos navegadores (Lucía y Carlos) y chatea: los mensajes, las reacciones y el "escribiendo…" llegan en vivo.
@@ -125,10 +150,17 @@ Resumen C4 (detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)):
 
 ![C4 contenedores](docs/arquitectura/c4-2-contenedores.png)
 
+## Correo real (opcional)
+
+Sin configuración, los comprobantes de canje se guardan en **Mis correos**. Para enviarlos también por correo real, agrega al servicio `api` de `docker-compose.yml` (o a `reciapp-backend/.env`):
+```
+SMTP_HOST=smtp.gmail.com   SMTP_PORT=587   SMTP_USER=tu_correo@gmail.com   SMTP_PASS=<contraseña de aplicación>   SMTP_FROM="ReciApp <tu_correo@gmail.com>"
+```
+
 ## Pruebas
 
 ```bash
-cd reciapp-backend && pip install -r requirements-dev.txt && pytest -q   # 63 passed
+cd reciapp-backend && pip install -r requirements-dev.txt && pytest -q   # 112 passed
 cd reciapp-frontend && npm run build
 ```
 

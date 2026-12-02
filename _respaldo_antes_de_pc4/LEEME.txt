@@ -1,3 +1,0 @@
-Respaldo de los archivos que existían antes de agregar las funciones de la PC4 (30/11/2026).
-Para volver atrás: copia el contenido de esta carpeta encima del proyecto.
-Los archivos nuevos (pc4.py, Canje.jsx, etc.) no tienen respaldo porque no existían.

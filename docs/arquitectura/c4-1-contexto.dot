@@ -13,4 +13,6 @@ adm -> app [label=<<font point-size="9">Valida recicladores</font><br/><font poi
 app -> llm [label=<<font point-size="9">Interpreta intención y redacta<br/>respuestas (JSON)</font><br/><font point-size="8">[HTTPS]</font>> color="#707070" fontcolor="#404040" fontname="Helvetica"];
 app -> osm [label=<<font point-size="9">Mapas y cálculo de rutas</font><br/><font point-size="8">[HTTPS]</font>> color="#707070" fontcolor="#404040" fontname="Helvetica"];
 app -> web [label=<<font point-size="9">STT es-PE / TTS</font><br/><font point-size="8">[API del navegador]</font>> color="#707070" fontcolor="#404040" fontname="Helvetica"];
+smtp [shape=box style="rounded,filled" fillcolor="#999999" fontcolor="white" color="#999999" fontname="Helvetica" margin="0.25,0.15" label=<<b>Servidor de correo</b><br/><font point-size="10">[Sistema externo · opcional]</font><br/><br/><font point-size="10">Envía el comprobante de canje<br/>(SMTP, p. ej. Gmail)</font>>];
+app -> smtp [label=<<font point-size="9">Comprobantes de canje</font><br/><font point-size="8">[SMTP]</font>> color="#707070" fontcolor="#404040" fontname="Helvetica"];
 }

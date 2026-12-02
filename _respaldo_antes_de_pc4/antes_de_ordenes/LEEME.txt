@@ -1,2 +1,0 @@
-Respaldo antes de que Reci ejecute órdenes y del tutorial interactivo (30/11/2026).
-Para volver atrás: copia el contenido de esta carpeta encima del proyecto.

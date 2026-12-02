@@ -19,6 +19,7 @@ import MapaTracking   from "./components/MapaTracking/MapaTracking";
 import DetalleSolicitud from "./pages/DetalleSolicitud";
 import Niveles        from "./pages/Niveles";
 import Correos        from "./pages/Correos";
+import AdminUsuarios  from "./pages/AdminUsuarios";
 import Salas          from "./pages/Salas";
 import SalaDetalle    from "./pages/SalaDetalle";
 import AsistenteReci  from "./components/Reci/AsistenteReci";
@@ -76,6 +77,7 @@ export default function App() {
       <Route path="/salas"               element={<ProtectedRoute roles={["ciudadano", "reciclador"]}><Salas /></ProtectedRoute>} />
       <Route path="/salas/:id"           element={<ProtectedRoute roles={["ciudadano", "reciclador"]}><SalaDetalle /></ProtectedRoute>} />
       <Route path="/encuesta"            element={<ProtectedRoute roles={["ciudadano", "reciclador"]}><EncuestaSUS /></ProtectedRoute>} />
+      <Route path="/admin/usuarios"      element={<ProtectedRoute roles={["admin"]}><AdminUsuarios /></ProtectedRoute>} />
       <Route path="/admin/metricas"      element={<ProtectedRoute roles={["admin"]}><AdminMetricas /></ProtectedRoute>} />
       <Route path="/ciudadano/canje"     element={<ProtectedRoute roles={["ciudadano"]}><Canje /></ProtectedRoute>} />
       <Route path="/ciudadano/centros"   element={<ProtectedRoute roles={["ciudadano"]}><CentrosAcopio /></ProtectedRoute>} />

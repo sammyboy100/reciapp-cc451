@@ -3,15 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { Field, EyeToggle, PrimaryButton, SuccessBox, Icon } from "../components/ui/Primitivos";
 import { registerCiudadano, registerReciclador } from "../api/auth";
 
+// Lo escrito se conserva al cambiar entre «Soy vecino» y «Soy reciclador» (menos las contraseñas)
+let borrador = null;
+
 export default function Register({ tipo = "ciudadano" }) {
   const navigate = useNavigate();
   const esReciclador = tipo === "reciclador";
-  const [f, setF] = useState({ nombre: "", email: "", dni: "", celular: "", pass: "", confirm: "", zona: "", disp: "" });
+  const [f, setF] = useState({ nombre: "", email: "", dni: "", celular: "", zona: "", disp: "", ...borrador, pass: "", confirm: "" });
   const [show, setShow] = useState(false);
   const [showC, setShowC] = useState(false);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const set = (k, v) => { setF((p) => ({ ...p, [k]: v })); if (errors[k]) setErrors((e) => ({ ...e, [k]: null })); };
+  const set = (k, v) => {
+    setF((p) => { const n = { ...p, [k]: v }; const { pass, confirm, ...resto } = n; borrador = resto; return n; });
+    if (errors[k]) setErrors((e) => ({ ...e, [k]: null }));
+  };
   const onlyDigits = (v) => v.replace(/\D/g, "");
 
   const submit = async (ev) => {
@@ -44,6 +50,7 @@ export default function Register({ tipo = "ciudadano" }) {
       } else {
         await registerCiudadano(payload);
       }
+      borrador = null;
       setStatus("done");
     } catch (err) {
       setStatus("idle");
@@ -61,8 +68,35 @@ export default function Register({ tipo = "ciudadano" }) {
             <Icon name={esReciclador ? "truck" : "user"} size={22} stroke="#fff" />
           </span>
           <h2 style={{ fontFamily: "var(--serif)", fontSize: "clamp(27px, 3vw, 34px)", color: "var(--ink)", margin: "0 0 8px", lineHeight: 1.14 }}>{esReciclador ? "Registro de Reciclador" : "Crear cuenta"}</h2>
-          <p style={{ fontFamily: "var(--sans)", color: "var(--ink-soft)", margin: 0, fontSize: 15 }}>{esReciclador ? "Tu solicitud será revisada por el administrador." : "Únete a ReciApp como ciudadano."}</p>
+          <p style={{ fontFamily: "var(--sans)", color: "var(--ink-soft)", margin: 0, fontSize: 15 }}>{esReciclador ? "Tu solicitud será revisada por el administrador." : "Únete a ReciApp como vecino."}</p>
         </div>
+
+        {status !== "done" && (
+          <div style={{ marginBottom: 18 }}>
+            <p id="tipo-cuenta" style={{ fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14, color: "var(--ink)", margin: "0 0 8px" }}>¿Cómo quieres usar ReciApp?</p>
+            <div role="radiogroup" aria-labelledby="tipo-cuenta" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              {[
+                { id: "ciudadano", ruta: "/register", icon: "user", titulo: "Soy vecino", texto: "Quiero reciclar desde casa", color: "var(--green)" },
+                { id: "reciclador", ruta: "/register/reciclador", icon: "truck", titulo: "Soy reciclador", texto: "Quiero recoger y ganar", color: "var(--orange)" },
+              ].map((o) => {
+                const activo = tipo === o.id;
+                return (
+                  <button key={o.id} type="button" role="radio" aria-checked={activo} onClick={() => { if (!activo) { setErrors({}); navigate(o.ruta, { replace: true }); } }}
+                    style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "11px 12px", borderRadius: 14, cursor: "pointer",
+                      background: activo ? `color-mix(in oklch, ${o.color} 10%, #fff)` : "#fff", border: `2px solid ${activo ? o.color : "var(--line)"}`, transition: "border-color .15s, background .15s" }}>
+                    <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: "grid", placeItems: "center", background: activo ? o.color : "var(--cream)" }}>
+                      <Icon name={o.icon} size={18} stroke={activo ? "#fff" : "var(--ink-soft)"} />
+                    </span>
+                    <span>
+                      <span style={{ display: "block", fontFamily: "var(--sans)", fontWeight: 700, fontSize: 14.5, color: "var(--ink)" }}>{o.titulo}</span>
+                      <span style={{ display: "block", fontFamily: "var(--sans)", fontSize: 12.5, color: "var(--ink-soft)" }}>{o.texto}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {status === "done" ? (
           <div>

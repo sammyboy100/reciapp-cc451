@@ -42,7 +42,7 @@ const LINKS = {
     { path: "/salas", label: "Salas" },
     { path: "/perfil", label: "Perfil" },
   ],
-  admin: [{ path: "/admin", label: "Panel" }, { path: "/admin/metricas", label: "Métricas" }],
+  admin: [{ path: "/admin", label: "Panel" }, { path: "/admin/usuarios", label: "Usuarios" }, { path: "/admin/metricas", label: "Métricas" }],
 };
 
 export default function Navbar({ user = "Usuario", role = "ciudadano", onLogout }) {

@@ -9,3 +9,6 @@ export const getPerfilReciclador = (id) => client.get(`/api/recicladores/${id}/p
 export const getNiveles = () => client.get("/api/niveles").then((r) => r.data);
 export const getCorreos = () => client.get("/api/correos").then((r) => r.data);
 export const getCorreo = (id) => client.get(`/api/correos/${id}`).then((r) => r.data);
+export const getAdminUsuarios = (params) => client.get("/api/admin/usuarios", { params }).then((r) => r.data);
+export const getAdminUsuario = (id) => client.get(`/api/admin/usuarios/${id}`).then((r) => r.data);
+export const setUsuarioActivo = (id, activo) => client.put(`/api/admin/usuarios/${id}/activo`, { activo }).then((r) => r.data);

@@ -119,3 +119,24 @@ def test_canje_envia_correo_y_respeta_nivel(client):
     assert client.get(f"/api/correos/{mail['id']}", headers=_login(client, "ana@reciapp.pe")).status_code == 404
     niv = client.get("/api/niveles", headers=h).json()
     assert len(niv["niveles"]) == 7 and any(n["premios"] for n in niv["niveles"])
+
+
+def test_admin_ve_usuarios_y_suspende(client):
+    h = _login(client, "admin@reciapp.pe")
+    r = client.get("/api/admin/usuarios", headers=h).json()
+    assert r["conteo"]["ciudadanos"] >= 6 and r["conteo"]["pendientes"] >= 1
+    rec = client.get("/api/admin/usuarios?rol=reciclador", headers=h).json()["usuarios"]
+    assert rec and all(u["rol"] == "reciclador" for u in rec)
+    assert any(u["estrellas"] for u in rec)
+    busca = client.get("/api/admin/usuarios?q=jorge", headers=h).json()["usuarios"]
+    assert len(busca) == 1
+    jorge = busca[0]
+    ficha = client.get(f"/api/admin/usuarios/{jorge['id']}", headers=h).json()
+    assert "ultimos_recojos" in ficha
+    # suspender impide entrar; reactivar lo devuelve
+    assert client.put(f"/api/admin/usuarios/{jorge['id']}/activo", headers=h, json={"activo": False}).status_code == 200
+    assert client.post("/auth/login", data={"username": "jorge@reciapp.pe", "password": "Reciapp2026!"}).status_code in (400, 401, 403)
+    client.put(f"/api/admin/usuarios/{jorge['id']}/activo", headers=h, json={"activo": True})
+    assert client.post("/auth/login", data={"username": "jorge@reciapp.pe", "password": "Reciapp2026!"}).status_code == 200
+    # un vecino no puede ver la lista
+    assert client.get("/api/admin/usuarios", headers=_login(client, "lucia@reciapp.pe")).status_code == 403

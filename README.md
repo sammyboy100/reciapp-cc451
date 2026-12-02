@@ -35,7 +35,7 @@ ReciApp es una **PWA** que conecta a vecinos de Puente Piedra (Lima) con recicla
 | **Sin conexión** | Pedir (formulario o Reci), cancelar y confirmar sin red; aviso discreto y envío automático al volver | `src/lib/colaOffline.js`, `src/lib/reciSinConexion.js` |
 | **Centros de acopio, ganancias, avisos y reporte municipal** | Cierran el ciclo de cada actor del modelo de negocio | `src/pages/CentrosAcopio.jsx`, `Ganancias.jsx`, `Notificaciones.jsx`, `AdminHome.jsx` |
 
-Reporte de la PC4 (evidencia por historia, matriz de trazabilidad): `docs/Informe-Avance-PC4.docx` · Guion del video: `docs/Guion-Video-PC4.docx`.
+Reporte de la PC4 (evidencia por historia, matriz de trazabilidad): `docs/Informe-Avance-PC4.docx` · Guion del video: `docs/Guion-Video-PC4.docx` · Guion de la exposición: `docs/Guion-Exposicion-PC4.docx`.
 
 ## Novedades de la PC3
 

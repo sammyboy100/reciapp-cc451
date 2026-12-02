@@ -218,3 +218,7 @@ h1, h2, h3, h4 { font-weight: 400; }
 .sol-card:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 /* Tabla de niveles */
 .niv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+
+/* Usuarios (admin) */
+.fila-usuario:hover { background: color-mix(in oklch, var(--green) 5%, #fff); }
+.fila-usuario:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; }
